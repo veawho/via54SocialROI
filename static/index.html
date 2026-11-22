@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>via54SocialROI Enterprise v3.0 | 全域社媒精算、出海独立站、GEO与ROI决策系统</title>
+  <title>via54SocialROI Enterprise v3.1 | 全域社媒精算、出海独立站、GEO与ROI决策系统</title>
   <style>
     :root {
       --bg-dark: #0b1120;
@@ -1949,7 +1949,7 @@ channels_family_wellness_kol</textarea>
   }
 
   window.fetch = async function (url, opts) {
-    const isApi = typeof url === "string" && url.startsWith("/api/");
+    const isApi = typeof url === "string" && (url.startsWith("api/") || url.startsWith("api/"));
     if (!isApi) return _nativeFetch(url, opts);
     INFLIGHT_API++;
     setBusy(true);
@@ -2256,7 +2256,7 @@ async function runGlobalDtcCalculation() {
   async function smartGenerateStage2FromCurrentForm(silent = false) {
     const payload = collectFormPayload();
     try {
-      const resp = await fetch("/api/generate/stage2_script", {
+      const resp = await fetch("api/generate/stage2_script", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -2295,7 +2295,7 @@ async function runGlobalDtcCalculation() {
   async function ingestRawText() {
     const txt = document.getElementById("rawTextInput").value.trim();
     if (!txt) return;
-    const resp = await fetch("/api/ingest/multimodal", {
+    const resp = await fetch("api/ingest/multimodal", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ modality: "text", text: txt })
@@ -2323,7 +2323,7 @@ async function runGlobalDtcCalculation() {
     showMultimodalFeedback(`⏳ 正在深度解析上传文件: <strong>${file.name}</strong> (${(file.size/1024).toFixed(1)} KB) ...`);
     try {
       const b64 = await fileToBase64(file);
-      const resp = await fetch("/api/ingest/multimodal", {
+      const resp = await fetch("api/ingest/multimodal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ modality: "file", filename: file.name, data_base64: b64 })
@@ -2370,7 +2370,7 @@ async function runGlobalDtcCalculation() {
     const fname = file.name || (isScreenshot ? "clipboard_screenshot.png" : "uploaded_image.png");
     showMultimodalFeedback(`⏳ 正在调用 Windows WinRT 中文OCR + Pillow 视觉算法分析图像: ${fname} ...`);
     const b64 = await fileToBase64(file);
-    const resp = await fetch("/api/ingest/multimodal", {
+    const resp = await fetch("api/ingest/multimodal", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -2416,7 +2416,7 @@ async function runGlobalDtcCalculation() {
       if (el) el.addEventListener("input", () => el.classList.remove("input-invalid"));
     });
     try {
-      const resp = await fetch("/api/presets");
+      const resp = await fetch("api/presets");
       const data = await resp.json();
       if (data.success) {
         PRESETS_CACHE = data.presets || {};
@@ -2461,7 +2461,7 @@ async function runGlobalDtcCalculation() {
     USER_LOCKED_BUDGET = false;
     document.getElementById("accountUrl").value = p.account_url || "";
     LAST_CRAWLED_URL = (p.account_url || "").trim();
-    fetch("/api/crawl", {
+    fetch("api/crawl", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ account_url: p.account_key, use_marvis_live: false })
@@ -2553,7 +2553,7 @@ async function runGlobalDtcCalculation() {
     if (!url) return;
     showMultimodalFeedback("⏳ Marvis Stealth SSR 正在实时打开目标网址、提取 __INITIAL_STATE__ 真实博主数据与近期笔记...");
     try {
-      const resp = await fetch("/api/ingest/multimodal", {
+      const resp = await fetch("api/ingest/multimodal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ modality: "url", url: url, capture_screenshot: true })
@@ -2659,7 +2659,7 @@ async function runGlobalDtcCalculation() {
         await crawlAccountViaMarvis(false);
       }
       const payload = collectFormPayload();
-      const resp = await fetch("/api/calculate/stage1", {
+      const resp = await fetch("api/calculate/stage1", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -2696,7 +2696,7 @@ async function runGlobalDtcCalculation() {
         await smartGenerateStage2FromCurrentForm(true);
       }
       const payload = collectFormPayload();
-      const resp = await fetch("/api/calculate/stage2", {
+      const resp = await fetch("api/calculate/stage2", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -3535,7 +3535,7 @@ async function runGlobalDtcCalculation() {
   async function triggerLiveAgentCouncil() {
     const payload = collectFormPayload();
     payload.enable_live_llm = true;
-    const resp = await fetch("/api/agents/analyze", {
+    const resp = await fetch("api/agents/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
@@ -3554,7 +3554,7 @@ async function runGlobalDtcCalculation() {
 
   // Tab 7: Hourly Recurring Account Monitoring Functions
   async function refreshMonitorList() {
-    const resp = await fetch("/api/monitor/list");
+    const resp = await fetch("api/monitor/list");
     const data = await resp.json();
     if (data.success && data.monitoring) {
       renderHourlyMonitor(data.monitoring);
@@ -3563,7 +3563,7 @@ async function runGlobalDtcCalculation() {
 
   async function addCurrentToHourlyMonitor() {
     const payload = collectFormPayload();
-    const resp = await fetch("/api/monitor/add", {
+    const resp = await fetch("api/monitor/add", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -3583,7 +3583,7 @@ async function runGlobalDtcCalculation() {
   }
 
   async function pollMonitorTargetNow(targetId) {
-    const resp = await fetch("/api/monitor/poll", {
+    const resp = await fetch("api/monitor/poll", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ target_id: targetId, use_marvis_live: true })
@@ -3595,7 +3595,7 @@ async function runGlobalDtcCalculation() {
   async function simulateMonitor24h(targetId) {
     const scenEl = document.getElementById("monitorScenarioSelect");
     const scenario = scenEl ? scenEl.value : "viral_breakout";
-    const resp = await fetch("/api/monitor/simulate24h", {
+    const resp = await fetch("api/monitor/simulate24h", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ target_id: targetId, hours: 12, scenario: scenario })
@@ -3605,7 +3605,7 @@ async function runGlobalDtcCalculation() {
   }
 
   async function removeMonitorTarget(targetId) {
-    const resp = await fetch("/api/monitor/remove", {
+    const resp = await fetch("api/monitor/remove", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ target_id: targetId })
@@ -3766,7 +3766,7 @@ async function runGlobalDtcCalculation() {
 
     const matrixBudget = parseFloat(document.getElementById("matrixTotalBudgetInput").value || "95000");
 
-    const resp = await fetch("/api/calculate/matrix", {
+    const resp = await fetch("api/calculate/matrix", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -4026,7 +4026,7 @@ async function runGlobalDtcCalculation() {
     const item = LAST_MATRIX_RESULT.account_ranking.find(r => r.index === rowIndex + 1) || LAST_MATRIX_RESULT.account_ranking[rowIndex];
     if (!item) return;
     const payload = collectFormPayload();
-    const resp = await fetch("/api/monitor/add", {
+    const resp = await fetch("api/monitor/add", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -4117,7 +4117,7 @@ async function runGlobalDtcCalculation() {
       return;
     }
     const type = isMatrix ? "matrix" : "stage2";
-    fetch("/api/export/csv", {
+    fetch("api/export/csv", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ type: type, data: targetData })
@@ -4173,7 +4173,7 @@ async function runGlobalDtcCalculation() {
     document.getElementById("labelPriceDelta").textContent = `${pDelta > 0 ? '+' : ''}${pDelta}% (¥${simPrice})`;
     document.getElementById("labelRepeatDelta").textContent = `${rDelta > 0 ? '+' : ''}${rDelta}%`;
 
-    fetch("/api/simulate/sensitivity", {
+    fetch("api/simulate/sensitivity", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -4242,7 +4242,7 @@ async function runGlobalDtcCalculation() {
     box.innerHTML = `<div style="text-align:center;padding:20px;color:#93c5fd;">⏳ 正在调用腾讯 Marvis CDP 浏览器引擎导航抓取并进行 5 大核心资产深度语义诊断，请稍候...</div>`;
     setBusy(true);
     try {
-      const resp = await fetch("/api/marvis/analyze_article", {
+      const resp = await fetch("api/marvis/analyze_article", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url })
@@ -4445,7 +4445,7 @@ function syncExecutiveCockpitFromStage2(res) {
 
 function testMarvisConnectionLive() {
   showToast('正在向腾讯 Marvis (127.0.0.1:3765) 发送双向握手探针...', 'info', 3000);
-  fetch('/api/health')
+  fetch('api/health')
     .then(r => r.json())
     .then(d => {
       showToast('✅ 腾讯 Marvis 连接正常！CDP 浏览器引擎待命就绪。', 'success', 4000);

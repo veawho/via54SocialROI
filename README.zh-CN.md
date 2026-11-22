@@ -1,18 +1,19 @@
 <div align="center">
 
-# via54SocialROI (中文版)
+# via54SocialROI (v3.1.0 中文旗舰版)
 
-> **🌐 语言 / Language**: [Bilingual README](./README.md) · **🇨🇳 中文版** · [🇺🇸 English](./README_EN.md)
+> **🌐 语言 / Language**: [Bilingual README](./README.md) · **🇨🇳 中文版** · [🇺🇸 English](./README_EN.md) · [🌐 在线工作台 Live Demo](https://via54.net/socialroi/)
 
-[![Release](https://img.shields.io/badge/version-v2.8.0-blue.svg)](https://github.com/veawho/via54SocialROI)
-[![Edition](https://img.shields.io/badge/版本-开源试用沙盒%20%2B%20技能%20%2B%20插件-10b981.svg)](#系统五层架构与双仓版本说明)
+[![Release](https://img.shields.io/badge/version-v3.1.0-blue.svg)](https://github.com/veawho/via54SocialROI)
+[![Edition](https://img.shields.io/badge/版本-开源试用沙盒%20%2B%208视图SaaS%20%2B%20Skill%20%2B%20MCP-10b981.svg)](#系统架构与双仓版本对照)
 [![Agent Skill](https://img.shields.io/badge/Agent%20技能-via54socialroi-8b5cf6.svg)](./via54socialroi/SKILL.md)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-via54.net%2Fsocialroi-f59e0b.svg)](https://via54.net/socialroi/)
 [![Best Client](https://img.shields.io/badge/%E6%9C%80%E4%BD%B3%E7%9B%91%E6%B5%8B%E5%AE%A2%E6%88%B7%E7%AB%AF-%E8%85%BE%E8%AE%AF%20Marvis%20(Best%20Social%20Monitoring%20Agent)-f97316.svg)](#-重磅推荐本机部署腾讯-marvis)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
-**全平台社媒推广影响力、30天搜索指数脉冲、三大电商回搜（京东/淘天/美团）、8大AI引擎 GEO 声量份额（SoM）、麦肯锡 CDJ 决策漏斗与口袋价格瀑布流多账号矩阵 ROI 测算框架（基础架构 + 试用沙盒 + Agent Skill + MCP/Cordis 插件版）**
+**全平台社媒推广影响力、跨境独立站 DTC 全链路精算、三大电商与海外货架回搜（京东/淘天/美团/Shopify/Amazon）、8 大 AI 引擎 GEO 声量份额（SoM）、麦肯锡 CDJ 决策漏斗与口袋价格瀑布流多账号矩阵 ROI 测算框架（开源基础架构 + 8 视图 SaaS 工作台 + Agent Skill + MCP/Cordis 插件版）**
 
-*支持 **小红书** · **抖音** · **B站** · **微信视频号** — 强烈建议搭配 **腾讯 Marvis** 使用。*
+*支持国内 **小红书** · **抖音** · **B站** · **微信视频号** + 海外 **TikTok** · **YouTube** · **Instagram** · **Facebook** · **X** — 强烈建议搭配 **腾讯 Marvis** 使用。*
 
 </div>
 
@@ -59,37 +60,37 @@ $marvisDir = (Get-ChildItem "C:\Program Files\Tencent\Marvis\MarvisAgent" | Sort
 
 ---
 
-## 📌 核心科学算法与商业范式升级
+## 📌 核心科学算法与商业范式升级 (`v3.1.0`)
 
-`via54SocialROI v2.8.0` 全面融入顶级营销经典理论与 2026 前沿 GEO 学术成果：
+`via54SocialROI v3.1.0` 全面融入顶级营销经典理论、8 视图现代企业级 SaaS 架构与 2026 前沿 GEO 学术成果：
 
-1. **Brand-Stature Ladder 先验阶梯 (Kumar et al. 2026)**：
+1. **8 大独立企业级 SaaS 视图工作台 (`static/index.html`)**：
+   - 全域高管驾驶舱、国内全域种草工作台、出海社媒与跨境独立站 DTC 瀑布、8-LLM AI 声量与 GEO 优化中心、达人矩阵与背包寻优、沙盘推演与敏感性实验室、7×24 巡检预警、设置与客户端中心，**原生兼容子路径反向代理 (`https://via54.net/socialroi/`) 与 `GET /api/health` 探活**。
+2. **Brand-Stature Ladder 先验阶梯 (Kumar et al. 2026)**：
    - 基于先验贝叶斯校准：国民认知品牌（Household Name，基线 73%）、成熟挑战者品牌（Established Challenger，基线 44%）与新锐细分品牌（Emerging Niche，基线 11%）。
-2. **随机波动置信区间 (Schulte et al. 2026 Stochastic AI Citation Variance)**：
+3. **随机波动置信区间 (Schulte et al. 2026 Stochastic AI Citation Variance)**：
    - 引入 8 大 AI 引擎的日内随机波动率（~65% 日变异系数），输出严谨的 **P10（保守下界）- P50（中位预测）- P90（乐观上界）** 置信区间带。
-3. **麦肯锡消费者决策旅程 (McKinsey Consumer Decision Journey, CDJ)**：
-   - 4 阶段非线性漏斗：**初始考虑集合 $\to$ 主动评估比选 $\to$ 最终购买决策 $\to$ 购后复购忠诚环**，精准测算终身复购价值。
-4. **麦肯锡口袋价格瀑布流与 1% 价格杠杆法则 (McKinsey Pocket Price Waterfall & 1% Pricing Leverage Law)**：
-   - 穿透 GMV，逐层扣除平台佣金、履约退货、渠道折扣与硬性成本，真实反映到达品牌口袋的净利润；并量化提升 1% 终端售价带来的利润杠杆倍数。
+4. **麦肯锡消费者决策旅程 (McKinsey CDJ) & 口袋价格瀑布流 (1% 定价杠杆法则)**：
+   - 4 阶段非线性决策漏斗与国内/出海双币种（Stripe/PayPal 4.08% + $0.36、3PL 分段运费 `$6.50/$9.00/$13.20`、5.5% 退货拨备）净现金流瀑布精算，并集成 **KDD 2024 GEO-bench 9 策略评分** 与 **Google Meridian 30 天 Adstock 衰减曲线**。
 
 ---
 
-## 🏗️ 系统五层架构与双仓版本说明
+## 🏗️ 系统架构与双仓版本对照
 
-| 模块维度 | 🌍 公开试用与架构/插件版 (`veawho/via54SocialROI`) | 🔒 私有商业全功能完整版 (`veawho/via54SocialROIPro`) |
+| 模块维度 | 🌍 公开开源试用与架构/插件版 (`veawho/via54SocialROI` v3.1) | 🔒 私有商业全功能旗舰版 (`veawho/via54SocialROIPro` v4.0) |
 | :--- | :--- | :--- |
-| **系统五层架构接口 (`core/interfaces.py` & `core/schemas.py`)** | ✅ **完全开源**（完整强类型数据契约与 ABC 抽象基类） | ✅ 相同架构契约全量商业实现 |
-| **极简三步傻瓜式 Web 测算台 (`static/index.html` & `server.py`)** | ✅ **完全开源**（含一句话算清账决策卡、CDJ 漏斗、瀑布流、GEO 置信带） | ✅ 相同前端界面，解锁真实反爬与全精度精算 |
-| **多账号 PK 选号看板 (`Multi-Account Matrix Board`)** | ✅ **完全开源**（含 SVG 象限气泡图、横向 PK 表、预算规划器） | ✅ 激活完整 Sainsbury 跨平台重合度矩阵与 Hill 寻优 |
-| **通用 Agent Skill (`via54socialroi`) & MCP / Node 插件** | ✅ **完全开源**（兼容腾讯 Marvis / Antigravity / Claude Code / OpenClaw） | ✅ 全量商业内核直连 |
-| **底层多阶段数学标定参数矩阵与腾讯 Marvis 实时反爬核心** | 🧪 **内置确定性试用沙盒 (`core/demo_engine.py`)** | 🔒 **独立私有仓库闭源保护 (`veawho/via54SocialROIPro`)** |
+| **GitHub 可见性** | **PUBLIC（MIT License，开源试用与生态引流）** | **PRIVATE（商业核心机密，Zero AGPL）** |
+| **三大独立领域模块与核心算法** | 🧪 **确定性合成沙盒 (`core/demo_engine.py`) + 强类型数据契约 (`core/interfaces.py`)** | ✅ **3 大模块彻底解耦 (`roi_monitor`, `content_studio` + 单账号 6 维测评, `geo_suite` + 6 层 All-EO `SEO→AEO→GEO→GAO→GMO→GDO`) + Walk-Forward 回测校准** |
+| **多视图企业 SaaS UI** | ✅ **8 大独立工作区视图（支持 `https://via54.net/socialroi/` 子路径部署）** | ✅ **3 模块 13 大独立工作区视图（18 个 ES Modules + 零内联 CSP + XSS 防护 + 移动端适配）** |
+| **通用 Agent Skill & MCP 插件** | ✅ **完全开源（兼容腾讯 Marvis / Antigravity / Claude Code / OpenClaw）** | ✅ **全量商业内核直连（`9` 个模块化 MCP 工具 + CLI `--module`）** |
+| **自动化验证门禁** | ✅ **`16 / 16` 自动化测试（含子路径反代与防泄漏校验）** | ✅ **`132 / 132` 全量测试（`tests/` 100 项 + `test_suite.py` 32 项，100% PASS）** |
 
 ---
 
 ## 🚀 30秒快速启动
 
 ```bash
-# 1. 克隆仓库
+# 1. 克隆仓库（或直接访问在线工作台: https://via54.net/socialroi/）
 git clone https://github.com/veawho/via54SocialROI.git
 cd via54SocialROI
 
@@ -102,7 +103,7 @@ python cli.py --preset xhs_kefujia_medical
 # 4. 命令行一键运行跨平台多账号矩阵 PK 与预算分配 Demo
 python cli.py --matrix --budget 95000
 
-# 5. 启动极简傻瓜式 Web 测算工作台
+# 5. 启动现代 8 视图 SaaS Web 测算工作台
 python server.py 8765
 # 浏览器访问: http://127.0.0.1:8765
 ```

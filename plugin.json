@@ -1,7 +1,7 @@
 {
   "name": "via54-social-roi",
-  "version": "2.4.0",
-  "description": "Omni-Channel Social Media ROI, E-Commerce Search Spillover (JD/Tmall/Meituan), 8-LLM GEO & Multi-Account Matrix Calculator Skill + MCP Plugin (by veawho)",
+  "version": "3.1.0",
+  "description": "Omni-Channel Social Media ROI, Cross-Border DTC Waterfall, E-Commerce Search Spillover (JD/Tmall/Meituan/Shopify), 8-LLM GEO & Multi-View Workbench Skill + MCP Plugin (by veawho)",
   "author": {
     "name": "veawho (Devin Wei)",
     "url": "https://github.com/veawho"

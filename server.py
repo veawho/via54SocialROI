@@ -503,6 +503,47 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
 
+    def do_HEAD(self) -> None:
+        parsed = urlparse(self.path)
+        path = parsed.path
+
+        if path in ("/", "/index.html"):
+            index_file = STATIC_DIR / "index.html"
+            if not index_file.exists():
+                self.send_response(404)
+                self.end_headers()
+                return
+            size = index_file.stat().st_size
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(size))
+            self.end_headers()
+            return
+
+        if path == "/api/health":
+            ok, port, _status = (
+                CRAWLER.daemon_client.get_cached_status()
+                if hasattr(CRAWLER.daemon_client, "get_cached_status")
+                else CRAWLER.daemon_client.ensure_daemon_running()
+            )
+            payload = json.dumps({
+                "success": True,
+                "status": "ok",
+                "version": "3.1.0",
+                "edition": EDITION,
+                "has_private_core": HAS_PRIVATE_CORE,
+                "marvis_daemon_ready": ok,
+                "marvis_daemon_port": port,
+            }, ensure_ascii=False, indent=2).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            return
+
+        self.send_response(404)
+        self.end_headers()
+
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         path = parsed.path
@@ -518,6 +559,22 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(content)))
             self.end_headers()
             self.wfile.write(content)
+            return
+
+        if path == "/api/health":
+            if hasattr(CRAWLER.daemon_client, "get_cached_status"):
+                ok, port, _status = CRAWLER.daemon_client.get_cached_status()
+            else:
+                ok, port, _status = CRAWLER.daemon_client.ensure_daemon_running()
+            self._send_json({
+                "success": True,
+                "status": "ok",
+                "version": "3.1.0",
+                "edition": EDITION,
+                "has_private_core": HAS_PRIVATE_CORE,
+                "marvis_daemon_ready": ok,
+                "marvis_daemon_port": port,
+            })
             return
 
         if path == "/api/presets":

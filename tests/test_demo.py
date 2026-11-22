@@ -339,6 +339,42 @@ class TestVia54SocialROIOpenCoreDemo(unittest.TestCase):
         self.assertIn("cross_border_dtc_waterfall", s2)
         self.assertIn("global_geo_and_schema", s2)
 
+    def test_16_subpath_relative_api_and_health_endpoint(self) -> None:
+        import http.client
+        import json
+        import re
+        import threading
+        from http.server import ThreadingHTTPServer
+        from server import CalculatorRequestHandler
+
+        html = (REPO_ROOT / "static" / "index.html").read_text(encoding="utf-8")
+        bad_abs = re.findall(r"fetch\(\s*['\"`]/api/", html)
+        self.assertEqual(bad_abs, [], f"Found non-subpath-safe root-relative fetch calls: {bad_abs}")
+
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), CalculatorRequestHandler)
+        port = srv.server_port
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+            conn.request("HEAD", "/")
+            resp_head = conn.getresponse()
+            resp_head.read()
+            self.assertEqual(resp_head.status, 200)
+            self.assertIn("text/html", resp_head.getheader("Content-Type", ""))
+
+            conn.request("GET", "/api/health")
+            resp_health = conn.getresponse()
+            body = resp_health.read().decode("utf-8")
+            self.assertEqual(resp_health.status, 200)
+            parsed = json.loads(body)
+            self.assertEqual(parsed.get("status"), "ok")
+            self.assertEqual(parsed.get("version"), "3.1.0")
+            conn.close()
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

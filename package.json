@@ -1,7 +1,7 @@
 {
   "name": "@via54/plugin-social-roi",
-  "version": "2.5.0",
-  "description": "Omni-Channel Social Media ROI, Search Spillover & 8-LLM GEO Share-of-Model Architecture, Skill & Plugin (via54SocialROI)",
+  "version": "3.1.0",
+  "description": "Omni-Channel Social Media ROI, Cross-Border DTC Waterfall, E-Commerce Search Spillover & 8-LLM GEO Workbench, Skill & MCP Plugin (via54SocialROI)",
   "main": "plugin/index.js",
   "types": "plugin/index.d.ts",
   "scripts": {

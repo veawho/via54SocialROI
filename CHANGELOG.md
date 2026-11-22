@@ -1,5 +1,16 @@
 # Changelog / 版本变更记录
 
+## [v3.1.0] - 2026-11-22 (反向代理子路径全兼容、健康检查端点与双仓架构对齐 / Subpath Proxy Compatibility, Health Endpoint & Dual-Repo Docs Sync)
+- **Subpath Reverse-Proxy Support (`static/index.html`)**: Converted all relative API requests to subpath-safe `api/...` paths (plus `fetch` interceptor compatibility for both `/api/` and `api/`) so the 8-view SaaS Workbench runs seamlessly both locally (`http://127.0.0.1:8765/`) and behind `https://via54.net/socialroi/`.
+- **Health Check & `HEAD` Support (`server.py`)**: Added `GET /api/health` returning `version: "3.1.0"`, `edition`, `has_private_core`, and `marvis_daemon_port`, plus `do_HEAD` handling for `/`, `/index.html`, and `/api/health`.
+- **Synchronized Trilingual Documentation & Dual-Repo Matrix**: Updated `README.md`, `README.zh-CN.md`, `README_EN.md`, `package.json`, `plugin.json`, `.claude-plugin/plugin.json`, and `.project.yml` to v3.1.0, accurately contrasting Open-Core v3.1 with private flagship `via54SocialROIPro` v4.0 (3-domain modules, single-account 6-dim content audit, KB-grounded 6-layer All-EO estimation, `132 / 132 PASS`).
+- **16/16 Automated Tests Passed**: Added `test_16_subpath_relative_api_and_health_endpoint` in `tests/test_demo.py` verifying zero root-relative `/api/` JS calls plus ephemeral-port HTTP `HEAD /` and `GET /api/health`.
+
+## [v3.0.0] - 2026-11-04 (企业级 8 视图 SaaS 架构、出海独立站 DTC 瀑布、Global Schema.org & 腾讯 Marvis 集成 / Enterprise 8-View SaaS, Global DTC & Schema.org)
+- **8-View Enterprise Multi-View SaaS Workbench**: Upgraded to 8 workspace views (`Executive Cockpit`, `Domestic Seeding`, `Global DTC`, `GEO Hub`, `Creator Portfolio`, `What-If Simulator`, `Monitor & Risk`, `Client Hub`).
+- **5 Global Platforms & Cross-Border DTC Pocket Waterfall**: Added TikTok, YouTube, Instagram, Facebook, X detectors, USD/RMB dual-currency ledger, Stripe/PayPal fees (`4.08% + $0.36`), 3PL weight tiers (`$6.50 / $9.00 / $13.20`), return allowance (`5.5%`), and LTV/CAC telemetry.
+- **Global Schema.org & Marvis Article Analysis**: Added `POST /api/marvis/analyze_article`, Reddit/LinkedIn verification heuristics, and expanded automated tests to `15 / 15 PASS`.
+
 ## [v2.8.0] - 2026-11-04 (REA 重构与工业级产品体验升级 / REA Architecture & UX Polish)
 - **KDD 2024 GEO-bench 9-Strategy Content Evaluator**: Integrated compute_geo_bench_9_strategies scoring content against 9 empirical citation levers (Authoritative tone, Stats, Citations, Quotations, BLUF structure, Technical terms, Fluency, USPs, Comparison readiness) with 0-100 composite score and actionable suggestions.
 - **Google Meridian Adstock 30-Day Half-Life Decay Curve**: Integrated compute_adstock_decay_curve with (t) = S_0 \cdot 2^{-t / 11}$, cumulative AUC calculation, and bi-weekly content refresh guidance.
