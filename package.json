@@ -1,7 +1,7 @@
 {
   "name": "@via54/plugin-social-roi",
-  "version": "3.1.0",
-  "description": "Omni-Channel Social Media ROI, Cross-Border DTC Waterfall, E-Commerce Search Spillover & 8-LLM GEO Workbench, Skill & MCP Plugin (via54SocialROI)",
+  "version": "4.0.0",
+  "description": "3-Module Omni-Channel Social Media ROI Monitor, Single-Account 6-Dim Content Audit, All-EO 6-Layer Suite & 13-View Enterprise SaaS Workbench, Skill & MCP Plugin (via54SocialROI Open-Core)",
   "main": "plugin/index.js",
   "types": "plugin/index.d.ts",
   "scripts": {

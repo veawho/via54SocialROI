@@ -347,9 +347,15 @@ class TestVia54SocialROIOpenCoreDemo(unittest.TestCase):
         from http.server import ThreadingHTTPServer
         from server import CalculatorRequestHandler
 
-        html = (REPO_ROOT / "static" / "index.html").read_text(encoding="utf-8")
+        static_dir = REPO_ROOT / "static"
+        html = (static_dir / "index.html").read_text(encoding="utf-8")
         bad_abs = re.findall(r"fetch\(\s*['\"`]/api/", html)
         self.assertEqual(bad_abs, [], f"Found non-subpath-safe root-relative fetch calls: {bad_abs}")
+        bad_static = re.findall(r"['\"`]/static/", html)
+        self.assertEqual(bad_static, [], f"Found non-subpath-safe /static/ links: {bad_static}")
+
+        js_files = list((static_dir / "js").rglob("*.js"))
+        self.assertEqual(len(js_files), 18)
 
         srv = ThreadingHTTPServer(("127.0.0.1", 0), CalculatorRequestHandler)
         port = srv.server_port
@@ -363,13 +369,144 @@ class TestVia54SocialROIOpenCoreDemo(unittest.TestCase):
             self.assertEqual(resp_head.status, 200)
             self.assertIn("text/html", resp_head.getheader("Content-Type", ""))
 
-            conn.request("GET", "/api/health")
-            resp_health = conn.getresponse()
-            body = resp_health.read().decode("utf-8")
-            self.assertEqual(resp_health.status, 200)
-            parsed = json.loads(body)
-            self.assertEqual(parsed.get("status"), "ok")
-            self.assertEqual(parsed.get("version"), "3.1.0")
+            for asset_path, expected_mime in (
+                ("/static/css/tokens.css", "text/css"),
+                ("/static/js/app.js", "application/javascript"),
+            ):
+                conn.request("GET", asset_path)
+                resp_asset = conn.getresponse()
+                resp_asset.read()
+                self.assertEqual(resp_asset.status, 200)
+                self.assertIn(expected_mime, resp_asset.getheader("Content-Type", ""))
+
+            for health_path in ("/health", "/api/health"):
+                conn.request("GET", health_path)
+                resp_health = conn.getresponse()
+                body = resp_health.read().decode("utf-8")
+                self.assertEqual(resp_health.status, 200)
+                parsed = json.loads(body)
+                self.assertEqual(parsed.get("status"), "ok")
+                self.assertEqual(parsed.get("version"), "4.0.0")
+            conn.close()
+        finally:
+            srv.shutdown()
+            srv.server_close()
+
+    def test_17_v4_modular_sandbox_endpoints(self) -> None:
+        import http.client
+        import json
+        import threading
+        from http.server import ThreadingHTTPServer
+        from server import CalculatorRequestHandler
+
+        srv = ThreadingHTTPServer(("127.0.0.1", 0), CalculatorRequestHandler)
+        port = srv.server_port
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+
+            def req_json(method: str, path: str, body_obj: Any = None) -> tuple[int, dict]:
+                headers = {}
+                body = None
+                if body_obj is not None:
+                    headers["Content-Type"] = "application/json"
+                    body = json.dumps(body_obj)
+                conn.request(method, path, body=body, headers=headers)
+                resp = conn.getresponse()
+                raw = resp.read().decode("utf-8")
+                return resp.status, json.loads(raw)
+
+            st, mods = req_json("GET", "/api/modules")
+            self.assertEqual(st, 200)
+            self.assertEqual(mods.get("enabled_modules"), ["roi_monitor", "content_studio", "geo_suite"])
+
+            for get_ep in ("/api/config", "/api/crawler/audit", "/api/backtest/summary", "/api/geo/eo_taxonomy"):
+                gst, gdata = req_json("GET", get_ep)
+                self.assertEqual(gst, 200, f"GET {get_ep} failed")
+                self.assertTrue(gdata.get("success", True))
+
+            st, fc = req_json("POST", "/api/backtest/forecast", {
+                "channel": "xiaohongshu",
+                "product_name": "DemoTest",
+                "budget_rmb": 10000,
+                "predicted_orders": 100,
+                "predicted_gmv_rmb": 30000,
+            })
+            self.assertEqual(st, 200)
+            fid = fc["forecast"]["forecast_id"]
+
+            st, act = req_json("POST", "/api/backtest/actual", {
+                "forecast_id": fid,
+                "actual_orders": 95,
+                "actual_gmv_rmb": 28500,
+            })
+            self.assertEqual(st, 200)
+            self.assertEqual(act["record"]["actual_orders"], 95)
+
+            st, comp = req_json("POST", "/api/content/compliance/audit", {
+                "script_text": "100%有效 根治敏感肌",
+                "brand_name": "科复佳",
+                "product_name": "修复贴",
+            })
+            self.assertEqual(st, 200)
+            self.assertGreaterEqual(len(comp["compliance"]["detected_violations"]), 1)
+
+            st, acct = req_json("POST", "/api/content/account/evaluate", {
+                "account_url": "xhs_medical_skincare_kol",
+                "brand_name": "科复佳",
+                "product_name": "科复佳医用修复贴",
+                "draft_script": "100%有效 根治",
+            })
+            self.assertEqual(st, 200)
+            self.assertIn("scorecard", acct)
+            self.assertIn("revised_content_package", acct)
+
+            st, gpkg = req_json("POST", "/api/geo/standalone", {
+                "brand_name": "科复佳",
+                "product_name": "医用修复贴",
+                "content_text": "临床观察72小时泛红下降42.6%",
+            })
+            self.assertEqual(st, 200)
+            self.assertEqual(len(gpkg["stage1_diagnosis"]["engines"]), 8)
+
+            st, hist = req_json("GET", "/api/geo/history?limit=5")
+            self.assertEqual(st, 200)
+            self.assertGreaterEqual(len(hist["history"]), 1)
+
+            st, sch = req_json("POST", "/api/geo/schema_check", {
+                "brand_name": "Kefujia",
+                "product_name": "Cica Serum",
+                "content_text": "FAQ: $29.99 clinical study",
+            })
+            self.assertEqual(st, 200)
+            self.assertIn("global_geo_readiness", sch)
+
+            st, eo = req_json("POST", "/api/geo/eo_full", {
+                "brand_name": "科复佳",
+                "product_name": "医用修复贴",
+                "industry": "healthcare_medical",
+                "aov_usd": 75.0,
+                "content_text": "【核心结论】临床测试72小时舒缓泛红，适用敏肌术后护理，不适用开放性创面。",
+            })
+            self.assertEqual(st, 200)
+            self.assertIsNone(eo["layers"]["gmo"]["checks"]["autonomous_purchase_willingness_pct"])
+
+            st_bad1, _ = req_json("POST", "/api/geo/eo_full", {"industry": "unknown_xyz"})
+            self.assertEqual(st_bad1, 422)
+            st_bad2, _ = req_json("POST", "/api/geo/eo_full", {"industry": "healthcare_medical", "aov_usd": "NaN"})
+            self.assertEqual(st_bad2, 422)
+
+            st_add, add_res = req_json("POST", "/api/monitor/add", {
+                "account_url": "xhs_medical_skincare_kol",
+                "product_name": "DeleteTest",
+                "use_marvis_live": False,
+            })
+            self.assertEqual(st_add, 200)
+            del_id = add_res["monitoring"]["targets"][-1]["target"]["target_id"]
+            st_del, _ = req_json("DELETE", f"/api/monitor/target/{del_id}")
+            self.assertEqual(st_del, 200)
+
             conn.close()
         finally:
             srv.shutdown()

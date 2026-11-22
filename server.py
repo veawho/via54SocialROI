@@ -10,11 +10,12 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 import traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Dict
-from urllib.parse import urlparse
+from typing import Any, Dict, Optional
+from urllib.parse import parse_qs, unquote, urlparse
 
 from core import (
     EDITION,
@@ -31,9 +32,44 @@ from core import (
     generate_smart_stage2_from_product,
     compute_sensitivity_matrix,
 )
+from core.demo_v4_modules import (
+    OpenCoreBacktestSandbox,
+    OpenCoreConfigSandbox,
+    OpenCoreGeoHistorySandbox,
+    SandboxValidationError,
+    evaluate_account_content_sandbox,
+    evaluate_all_eo_sandbox,
+    evaluate_compliance_sandbox,
+    get_crawler_audit_sandbox,
+    get_eo_taxonomy_sandbox,
+    get_modules_manifest,
+    make_synthetic_provenance,
+    parse_finite_float,
+    parse_finite_int,
+    run_geo_schema_check_sandbox,
+    run_geo_standalone_sandbox,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
+_SERVER_START_TIME = time.monotonic()
+
+_STATIC_MIME = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".mjs": "application/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".webp": "image/webp",
+}
+
+_HTML_CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; "
+    "img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'"
+)
 
 CRAWLER = MarvisSocialCrawler()
 ENGINE = OmniSocialPromotionEngine()
@@ -41,6 +77,57 @@ INGESTOR = MultiModalIngestor(crawler=CRAWLER)
 AGENT_HUB = UnifiedAgentHub(marvis_client=CRAWLER.daemon_client)
 MONITOR = HourlyAccountMonitor(crawler=CRAWLER)
 MONITOR.start_background_hourly_loop(check_every_seconds=30.0)
+
+BACKTEST_SANDBOX = OpenCoreBacktestSandbox()
+CONFIG_SANDBOX = OpenCoreConfigSandbox()
+GEO_HISTORY_SANDBOX = OpenCoreGeoHistorySandbox()
+
+
+def _enrich_monitor_state(mon: Dict[str, Any]) -> Dict[str, Any]:
+    """Attach v4 provenance and simulated snapshot counters cleanly for UI rendering."""
+    for item in mon.get("targets", []):
+        snaps = item.get("hourly_snapshots", [])
+        for snap in snaps:
+            snap.setdefault("is_simulated", 1)
+            snap.setdefault("data_provenance", "SYNTHETIC")
+        latest = item.get("latest_snapshot")
+        if isinstance(latest, dict):
+            latest.setdefault("is_simulated", 1)
+            latest.setdefault("data_provenance", "SYNTHETIC")
+        item["real_snapshot_count"] = 0
+        item["simulated_snapshot_count"] = len(snaps)
+    return mon
+
+
+def _normalize_ingest_payload(payload: Dict[str, Any]) -> Dict[str, Any]:
+    norm = dict(payload)
+    if "modality" not in norm:
+        if norm.get("raw_text"):
+            norm["modality"] = "text"
+            norm["text"] = str(norm["raw_text"])
+        elif norm.get("image_base64"):
+            norm["modality"] = "image"
+            norm["data_base64"] = norm["image_base64"]
+            norm.setdefault("filename", norm.get("file_name") or "clipboard.png")
+        elif norm.get("file_base64") or norm.get("data_base64"):
+            norm["modality"] = "file"
+            norm["data_base64"] = norm.get("file_base64") or norm.get("data_base64")
+            norm.setdefault("filename", norm.get("file_name") or "document.txt")
+        elif norm.get("text"):
+            norm["modality"] = "text"
+    elif norm.get("raw_text") and not norm.get("text"):
+        norm["text"] = str(norm["raw_text"])
+    return norm
+
+
+def _alias_matrix_rows(matrix_res: Dict[str, Any]) -> Dict[str, Any]:
+    for row in matrix_res.get("account_ranking", []):
+        row.setdefault("expected_roas", row.get("omni_roas", 0))
+        row.setdefault("expected_views", row.get("stage2_views", 0))
+        fit_sc = float(row.get("fit_score", 70) or 70)
+        row.setdefault("fit_multiplier", round(0.65 + (fit_sc / 100.0) * 0.75, 2))
+    matrix_res.setdefault("data_provenance", make_synthetic_provenance())
+    return matrix_res
 
 # Preset full campaign scenarios (Stage 1 + Stage 2) grounded in local Knowledge Base
 PRESET_SCENARIOS: Dict[str, Dict[str, Any]] = {
@@ -499,9 +586,48 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
     def do_OPTIONS(self) -> None:
         self.send_response(204)
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-API-Token")
         self.end_headers()
+
+    def _serve_static_file(self, raw_path: str, head_only: bool = False) -> bool:
+        rel = unquote(raw_path[len("/static/"):]).lstrip("/")
+        if not rel or "\\" in rel:
+            return False
+        try:
+            static_root = STATIC_DIR.resolve()
+            target = (static_root / rel).resolve()
+            if not target.is_relative_to(static_root) or not target.is_file():
+                return False
+        except OSError:
+            return False
+        mime = _STATIC_MIME.get(target.suffix.lower(), "application/octet-stream")
+        content = target.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(content)))
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if not head_only:
+            self.wfile.write(content)
+        return True
+
+    def _health_payload(self) -> Dict[str, Any]:
+        if hasattr(CRAWLER.daemon_client, "get_cached_status"):
+            ok, port, _status = CRAWLER.daemon_client.get_cached_status()
+        else:
+            ok, port, _status = CRAWLER.daemon_client.ensure_daemon_running()
+        return {
+            "success": True,
+            "status": "ok",
+            "version": "4.0.0",
+            "edition": EDITION,
+            "has_private_core": HAS_PRIVATE_CORE,
+            "uptime_seconds": round(time.monotonic() - _SERVER_START_TIME, 2),
+            "marvis_daemon_ready": ok,
+            "marvis_daemon_port": port,
+        }
 
     def do_HEAD(self) -> None:
         parsed = urlparse(self.path)
@@ -517,24 +643,18 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(size))
+            self.send_header("Content-Security-Policy", _HTML_CSP)
             self.end_headers()
             return
 
-        if path == "/api/health":
-            ok, port, _status = (
-                CRAWLER.daemon_client.get_cached_status()
-                if hasattr(CRAWLER.daemon_client, "get_cached_status")
-                else CRAWLER.daemon_client.ensure_daemon_running()
-            )
-            payload = json.dumps({
-                "success": True,
-                "status": "ok",
-                "version": "3.1.0",
-                "edition": EDITION,
-                "has_private_core": HAS_PRIVATE_CORE,
-                "marvis_daemon_ready": ok,
-                "marvis_daemon_port": port,
-            }, ensure_ascii=False, indent=2).encode("utf-8")
+        if path.startswith("/static/"):
+            if not self._serve_static_file(path, head_only=True):
+                self.send_response(404)
+                self.end_headers()
+            return
+
+        if path in ("/health", "/api/health"):
+            payload = json.dumps(self._health_payload(), ensure_ascii=False, indent=2).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(payload)))
@@ -557,24 +677,69 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(content)))
+            self.send_header("Content-Security-Policy", _HTML_CSP)
+            self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(content)
             return
 
-        if path == "/api/health":
-            if hasattr(CRAWLER.daemon_client, "get_cached_status"):
-                ok, port, _status = CRAWLER.daemon_client.get_cached_status()
-            else:
-                ok, port, _status = CRAWLER.daemon_client.ensure_daemon_running()
+        if path.startswith("/static/"):
+            if not self._serve_static_file(path, head_only=False):
+                self._send_json({"error": f"Static asset not found: {path}"}, status=404)
+            return
+
+        if path in ("/health", "/api/health"):
+            self._send_json(self._health_payload())
+            return
+
+        if path == "/version":
+            marvis_ver = getattr(
+                CRAWLER.daemon_client,
+                "get_marvis_version_info",
+                lambda: {"version_detected": "Open-Core Sandbox", "daemon_js_available": False, "node_available": False},
+            )()
             self._send_json({
                 "success": True,
-                "status": "ok",
-                "version": "3.1.0",
+                "version": "4.0.0",
                 "edition": EDITION,
                 "has_private_core": HAS_PRIVATE_CORE,
-                "marvis_daemon_ready": ok,
-                "marvis_daemon_port": port,
+                "marvis_version": marvis_ver,
             })
+            return
+
+        if path == "/api/modules":
+            self._send_json(get_modules_manifest())
+            return
+
+        if path == "/api/config":
+            self._send_json(CONFIG_SANDBOX.get_snapshot())
+            return
+
+        if path == "/api/crawler/audit":
+            self._send_json(get_crawler_audit_sandbox())
+            return
+
+        if path == "/api/backtest/summary":
+            self._send_json(BACKTEST_SANDBOX.get_summary())
+            return
+
+        if path == "/api/geo/history":
+            qs = parse_qs(parsed.query)
+            brand_key = (qs.get("brand_key") or [None])[0]
+            try:
+                limit = int((qs.get("limit") or ["30"])[0])
+            except ValueError:
+                self._send_json({"success": False, "error": "limit 必须是整数 / limit must be an integer"}, status=422)
+                return
+            self._send_json({
+                "success": True,
+                "history": GEO_HISTORY_SANDBOX.list_history(brand_key=brand_key, limit=limit),
+                "data_provenance": make_synthetic_provenance(),
+            })
+            return
+
+        if path in ("/api/geo/eo_taxonomy", "/api/eo/taxonomy"):
+            self._send_json(get_eo_taxonomy_sandbox())
             return
 
         if path == "/api/presets":
@@ -585,6 +750,7 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
             cdp_info = CRAWLER.daemon_client.get_cdp_bridge_info()
             self._send_json({
                 "success": True,
+                "version": "4.0.0",
                 "edition": EDITION,
                 "has_private_core": HAS_PRIVATE_CORE,
                 "marvis_status": {
@@ -611,11 +777,24 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
         if path == "/api/monitor/list":
             self._send_json({
                 "success": True,
-                "monitoring": MONITOR.list_all_targets(),
+                "monitoring": _enrich_monitor_state(MONITOR.list_all_targets()),
             })
             return
 
         self._send_json({"error": f"Unknown endpoint: {path}"}, status=404)
+
+    def do_DELETE(self) -> None:
+        parsed = urlparse(self.path)
+        path = parsed.path
+        if path.startswith("/api/monitor/target/"):
+            target_id = unquote(path[len("/api/monitor/target/"):]).strip()
+            if not target_id:
+                self._send_json({"success": False, "error": "Missing target_id"}, status=400)
+                return
+            mon = _enrich_monitor_state(MONITOR.remove_target(target_id=target_id))
+            self._send_json({"success": True, "monitoring": mon})
+            return
+        self._send_json({"error": f"Unknown DELETE endpoint: {path}"}, status=404)
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
@@ -635,9 +814,11 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
                     custom_overrides=custom_overrides,
                     use_marvis_live=use_marvis_live,
                 )
+                prof_dict = profile.to_dict()
+                prof_dict.setdefault("data_provenance", make_synthetic_provenance(source_url=account_url))
                 self._send_json({
                     "success": True,
-                    "account_profile": profile.to_dict(),
+                    "account_profile": prof_dict,
                 })
                 return
 
@@ -663,6 +844,7 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
                     shelf_probe=shelf_probe,
                     post_count=post_count,
                 )
+                res_stage1.setdefault("data_provenance", make_synthetic_provenance(source_url=account_url))
                 md_report = generate_bilingual_markdown_report(res_stage1)
                 self._send_json({
                     "success": True,
@@ -698,6 +880,8 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
                     enable_live_llm=bool(payload.get("enable_live_llm", False)),
                 )
                 res_stage2["agent_council"] = council_res
+                res_stage2.setdefault("data_provenance", make_synthetic_provenance(source_url=account_url))
+                res_stage2.setdefault("backtest_calibration_status", BACKTEST_SANDBOX.get_summary().get("overall", {}))
                 md_report = generate_bilingual_markdown_report(res_stage2)
                 self._send_json({
                     "success": True,
@@ -706,9 +890,71 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
                 })
                 return
 
-            if path == "/api/ingest/multimodal":
-                ingest_res = INGESTOR.process_input(payload)
+            if path in ("/api/ingest/multimodal", "/api/content/ingest"):
+                ingest_res = INGESTOR.process_input(_normalize_ingest_payload(payload))
+                ingest_res.setdefault("data_provenance", make_synthetic_provenance())
                 self._send_json(ingest_res)
+                return
+
+            if path == "/api/config/update":
+                patch = payload.get("patch") if isinstance(payload.get("patch"), dict) else payload
+                self._send_json(CONFIG_SANDBOX.update(patch))
+                return
+
+            if path == "/api/backtest/forecast":
+                self._send_json(BACKTEST_SANDBOX.record_forecast(payload))
+                return
+
+            if path == "/api/backtest/actual":
+                self._send_json(BACKTEST_SANDBOX.record_actual(payload))
+                return
+
+            if path == "/api/backtest/import_csv":
+                self._send_json(BACKTEST_SANDBOX.import_csv(str(payload.get("csv_text") or "")))
+                return
+
+            if path == "/api/content/compliance/audit":
+                res = evaluate_compliance_sandbox(
+                    script_text=str(payload.get("script_text") or payload.get("content_text") or ""),
+                    compliance_track=str(payload.get("compliance_track") or "official_compliant"),
+                    brand_name=str(payload.get("brand_name") or ""),
+                    product_name=str(payload.get("product_name") or ""),
+                    platform=str(payload.get("platform") or "xiaohongshu"),
+                )
+                self._send_json(res)
+                return
+
+            if path == "/api/content/account/evaluate":
+                self._send_json(evaluate_account_content_sandbox(CRAWLER, payload))
+                return
+
+            if path == "/api/geo/standalone":
+                pkg = run_geo_standalone_sandbox(
+                    history_store=GEO_HISTORY_SANDBOX,
+                    brand_name=str(payload.get("brand_name") or ""),
+                    product_name=str(payload.get("product_name") or ""),
+                    content_text=str(payload.get("content_text") or ""),
+                    category=str(payload.get("category") or ""),
+                    baseline_seo_rank_score=parse_finite_float(payload, "baseline_seo_rank_score", 68.0),
+                    competitor_adoption_count=parse_finite_int(payload, "competitor_adoption_count", 4),
+                    record_snapshot=bool(payload.get("record_snapshot", True)),
+                )
+                self._send_json(pkg)
+                return
+
+            if path == "/api/geo/schema_check":
+                res = run_geo_schema_check_sandbox(
+                    content_text=str(payload.get("content_text") or ""),
+                    brand_name=str(payload.get("brand_name") or ""),
+                    product_name=str(payload.get("product_name") or ""),
+                    initial_som_pct=parse_finite_float(payload, "initial_som_pct", 25.0),
+                    days=parse_finite_int(payload, "days", 30),
+                )
+                self._send_json(res)
+                return
+
+            if path in ("/api/geo/eo_full", "/api/eo/evaluate"):
+                self._send_json(evaluate_all_eo_sandbox(payload))
                 return
 
             if path == "/api/marvis/analyze_article":
@@ -745,13 +991,16 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
                 self._send_json(res)
                 return
 
-            if path == "/api/generate/stage2_script":
+            if path in ("/api/generate/stage2_script", "/api/content/script/generate"):
                 account_info = payload.get("account") or payload.get("account_overrides") or {}
-                product_info = payload.get("product") or {}
+                if not account_info and payload.get("platform"):
+                    account_info = {"platform": payload.get("platform")}
+                product_info = payload.get("product") or payload
                 generated = generate_smart_stage2_from_product(account_info, product_info)
                 self._send_json({
                     "success": True,
                     "stage2_generated": generated,
+                    "data_provenance": make_synthetic_provenance(),
                 })
                 return
 
@@ -822,7 +1071,7 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
                     shelf_probe=shelf_probe,
                     matrix_total_budget_rmb=matrix_budget_val,
                 )
-                self._send_json(matrix_res)
+                self._send_json(_alias_matrix_rows(matrix_res))
                 return
 
             if path == "/api/agents/analyze":
@@ -856,7 +1105,7 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
                     interval_seconds=_coerce_like(3600, payload.get("interval_seconds"), "interval_seconds"),
                     use_marvis_live=bool(payload.get("use_marvis_live", True)),
                 )
-                self._send_json({"success": True, "detail": detail, "monitoring": MONITOR.list_all_targets()})
+                self._send_json({"success": True, "detail": detail, "monitoring": _enrich_monitor_state(MONITOR.list_all_targets())})
                 return
 
             if path == "/api/monitor/poll":
@@ -869,7 +1118,7 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
                 )
                 if isinstance(detail, dict) and detail.get("error"):
                     raise ApiError(str(detail["error"]), status=404)
-                self._send_json({"success": True, "detail": detail, "monitoring": MONITOR.list_all_targets()})
+                self._send_json({"success": True, "detail": detail, "monitoring": _enrich_monitor_state(MONITOR.list_all_targets())})
                 return
 
             if path == "/api/monitor/simulate24h":
@@ -881,14 +1130,14 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
                 detail = MONITOR.simulate_hourly_trajectory(target_id=target_id, hours=hours, scenario=scenario)
                 if isinstance(detail, dict) and detail.get("error"):
                     raise ApiError(str(detail["error"]), status=404)
-                self._send_json({"success": True, "detail": detail, "monitoring": MONITOR.list_all_targets()})
+                self._send_json({"success": True, "detail": detail, "monitoring": _enrich_monitor_state(MONITOR.list_all_targets())})
                 return
 
             if path == "/api/monitor/remove":
                 target_id = str(payload.get("target_id") or "").strip()
                 if not target_id:
                     raise ApiError("Missing required field 'target_id'", status=400)
-                mon = MONITOR.remove_target(target_id=target_id)
+                mon = _enrich_monitor_state(MONITOR.remove_target(target_id=target_id))
                 self._send_json({"success": True, "monitoring": mon})
                 return
 
@@ -931,6 +1180,11 @@ class CalculatorRequestHandler(BaseHTTPRequestHandler):
                 return
 
             self._send_json({"error": f"Unknown POST endpoint: {path}"}, status=404)
+        except SandboxValidationError as val_err:
+            self._send_json({
+                "success": False,
+                "error": str(val_err),
+            }, status=val_err.status)
         except ApiError as api_err:
             self._send_json({
                 "success": False,

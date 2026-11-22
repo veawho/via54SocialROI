@@ -1,11 +1,11 @@
 <div align="center">
 
-# via54SocialROI (v3.1.0 中文旗舰版)
+# via54SocialROI (v4.0.0 中文旗舰版)
 
 > **🌐 语言 / Language**: [Bilingual README](./README.md) · **🇨🇳 中文版** · [🇺🇸 English](./README_EN.md) · [🌐 在线工作台 Live Demo](https://via54.net/socialroi/)
 
-[![Release](https://img.shields.io/badge/version-v3.1.0-blue.svg)](https://github.com/veawho/via54SocialROI)
-[![Edition](https://img.shields.io/badge/版本-开源试用沙盒%20%2B%208视图SaaS%20%2B%20Skill%20%2B%20MCP-10b981.svg)](#系统架构与双仓版本对照)
+[![Release](https://img.shields.io/badge/version-v4.0.0-blue.svg)](https://github.com/veawho/via54SocialROI)
+[![Edition](https://img.shields.io/badge/版本-开源试用沙盒%20%2B%203模块13视图%20%2B%20Skill%20%2B%20MCP-10b981.svg)](#系统架构与双仓版本对照)
 [![Agent Skill](https://img.shields.io/badge/Agent%20技能-via54socialroi-8b5cf6.svg)](./via54socialroi/SKILL.md)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-via54.net%2Fsocialroi-f59e0b.svg)](https://via54.net/socialroi/)
 [![Best Client](https://img.shields.io/badge/%E6%9C%80%E4%BD%B3%E7%9B%91%E6%B5%8B%E5%AE%A2%E6%88%B7%E7%AB%AF-%E8%85%BE%E8%AE%AF%20Marvis%20(Best%20Social%20Monitoring%20Agent)-f97316.svg)](#-重磅推荐本机部署腾讯-marvis)
@@ -60,30 +60,31 @@ $marvisDir = (Get-ChildItem "C:\Program Files\Tencent\Marvis\MarvisAgent" | Sort
 
 ---
 
-## 📌 核心科学算法与商业范式升级 (`v3.1.0`)
+## 📌 核心架构与功能升级 (`v4.0.0`)
 
-`via54SocialROI v3.1.0` 全面融入顶级营销经典理论、8 视图现代企业级 SaaS 架构与 2026 前沿 GEO 学术成果：
+`via54SocialROI v4.0.0` 开源版全面同步 **三大独立模块、13 视图模块化 UI (`18` ES Modules)** 与核心科学方法论：
 
-1. **8 大独立企业级 SaaS 视图工作台 (`static/index.html`)**：
-   - 全域高管驾驶舱、国内全域种草工作台、出海社媒与跨境独立站 DTC 瀑布、8-LLM AI 声量与 GEO 优化中心、达人矩阵与背包寻优、沙盘推演与敏感性实验室、7×24 巡检预警、设置与客户端中心，**原生兼容子路径反向代理 (`https://via54.net/socialroi/`) 与 `GET /api/health` 探活**。
-2. **Brand-Stature Ladder 先验阶梯 (Kumar et al. 2026)**：
-   - 基于先验贝叶斯校准：国民认知品牌（Household Name，基线 73%）、成熟挑战者品牌（Established Challenger，基线 44%）与新锐细分品牌（Emerging Niche，基线 11%）。
-3. **随机波动置信区间 (Schulte et al. 2026 Stochastic AI Citation Variance)**：
-   - 引入 8 大 AI 引擎的日内随机波动率（~65% 日变异系数），输出严谨的 **P10（保守下界）- P50（中位预测）- P90（乐观上界）** 置信区间带。
-4. **麦肯锡消费者决策旅程 (McKinsey CDJ) & 口袋价格瀑布流 (1% 定价杠杆法则)**：
-   - 4 阶段非线性决策漏斗与国内/出海双币种（Stripe/PayPal 4.08% + $0.36、3PL 分段运费 `$6.50/$9.00/$13.20`、5.5% 退货拨备）净现金流瀑布精算，并集成 **KDD 2024 GEO-bench 9 策略评分** 与 **Google Meridian 30 天 Adstock 衰减曲线**。
+1. **三大独立领域模块与 13 视图工作台 (`static/` + `core/demo_v4_modules.py`)**：
+   - **模块一 (`roi_monitor`)**：高管驾驶舱、国内全域种草、出海 DTC 瀑布、达人矩阵寻优、What-If 沙盘、Walk-Forward 回测校准与 7×24 预警；
+   - **模块二 (`content_studio`)**：脚本生成 + 广告法三级合规审查 + **单一账号 6 维内容测评与改写工作室 (`#view-account-content-audit`)**；
+   - **模块三 (`geo_suite`)**：GEO 4 阶段独立诊断 + Schema/11 天半衰期实验室 + **All-EO 六层全谱实证测算 (`#view-eo-panorama`: `SEO→AEO→GEO→GAO→GMO→GDO`)**。
+   - 原生兼容 **`https://via54.net/socialroi/` 子路径反代**、零内联 CSP 与 `SYNTHETIC` 数据血缘警示条。
+2. **Brand-Stature Ladder 先验阶梯 (Kumar et al. 2026) & P10/P50/P90 置信带**：
+   - 基于先验贝叶斯校准与 Schulte 2026 波动模型，严谨输出 `P10–P50–P90` 置信区间。
+3. **麦肯锡 CDJ / 口袋价格瀑布流 / KDD'24 GEO-bench / Ipsos 委托梯度**：
+   - 国内/出海双币种瀑布与 All-EO 13 行业基线，严守 `SYNTHETIC` 开源沙盒边界。
 
 ---
 
 ## 🏗️ 系统架构与双仓版本对照
 
-| 模块维度 | 🌍 公开开源试用与架构/插件版 (`veawho/via54SocialROI` v3.1) | 🔒 私有商业全功能旗舰版 (`veawho/via54SocialROIPro` v4.0) |
+| 模块维度 | 🌍 公开开源试用与架构/插件版 (`veawho/via54SocialROI` v4.0) | 🔒 私有商业全功能旗舰版 (`veawho/via54SocialROIPro` v4.0) |
 | :--- | :--- | :--- |
 | **GitHub 可见性** | **PUBLIC（MIT License，开源试用与生态引流）** | **PRIVATE（商业核心机密，Zero AGPL）** |
-| **三大独立领域模块与核心算法** | 🧪 **确定性合成沙盒 (`core/demo_engine.py`) + 强类型数据契约 (`core/interfaces.py`)** | ✅ **3 大模块彻底解耦 (`roi_monitor`, `content_studio` + 单账号 6 维测评, `geo_suite` + 6 层 All-EO `SEO→AEO→GEO→GAO→GMO→GDO`) + Walk-Forward 回测校准** |
-| **多视图企业 SaaS UI** | ✅ **8 大独立工作区视图（支持 `https://via54.net/socialroi/` 子路径部署）** | ✅ **3 模块 13 大独立工作区视图（18 个 ES Modules + 零内联 CSP + XSS 防护 + 移动端适配）** |
+| **三大独立领域模块与算法** | 🧪 **确定性 MIT 合成沙盒 (`core/demo_engine.py` + `core/demo_v4_modules.py`)** | ✅ **完整私有标定矩阵 (`core/` + `modules/` + 腾讯 Marvis 实时 SSR + SQLite WAL 持久化回测)** |
+| **3 模块 13 视图 SaaS UI** | ✅ **完整同步 3 模块 13 视图（18 个零构建 ES Modules + 子路径兼容 + CSP）** | ✅ **同源 3 模块 13 视图全功能商业控制台** |
 | **通用 Agent Skill & MCP 插件** | ✅ **完全开源（兼容腾讯 Marvis / Antigravity / Claude Code / OpenClaw）** | ✅ **全量商业内核直连（`9` 个模块化 MCP 工具 + CLI `--module`）** |
-| **自动化验证门禁** | ✅ **`16 / 16` 自动化测试（含子路径反代与防泄漏校验）** | ✅ **`132 / 132` 全量测试（`tests/` 100 项 + `test_suite.py` 32 项，100% PASS）** |
+| **自动化验证门禁** | ✅ **`17 / 17` 自动化测试（含 v4 全接口与防泄漏校验）** | ✅ **`132 / 132` 全量测试（`tests/` 100 项 + `test_suite.py` 32 项，100% PASS）** |
 
 ---
 
@@ -103,7 +104,7 @@ python cli.py --preset xhs_kefujia_medical
 # 4. 命令行一键运行跨平台多账号矩阵 PK 与预算分配 Demo
 python cli.py --matrix --budget 95000
 
-# 5. 启动现代 8 视图 SaaS Web 测算工作台
+# 5. 启动现代 3 模块 13 视图 SaaS Web 测算工作台
 python server.py 8765
 # 浏览器访问: http://127.0.0.1:8765
 ```
