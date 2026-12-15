@@ -1,4 +1,4 @@
-// via54SocialROIPro v4.0.0 — Pure CSP-Safe SVG Chart Renderers (Zero Inline Style Attributes)
+// via54SocialROIPro v4.0.0 — Pure CSP-Safe Theme-Adaptive SVG Chart Renderers (Zero Inline Style Attributes)
 
 import { escapeHtml, fmtNum } from "../utils/dom.js";
 
@@ -17,9 +17,9 @@ export function renderIndexCurveSvg(series) {
   const keys = ["wechat_index", "baidu_index", "juliang_index", "xhs_search_index"];
   const colors = {
     wechat_index: "#10b981",
-    baidu_index: "#3b82f6",
-    juliang_index: "#f59e0b",
-    xhs_search_index: "#f43f5e",
+    baidu_index: "#0866ff",
+    juliang_index: "#ff9500",
+    xhs_search_index: "#ff3b30",
   };
   const labels = {
     wechat_index: "微信指数",
@@ -51,22 +51,22 @@ export function renderIndexCurveSvg(series) {
   const legend = keys
     .map(
       (k, idx) =>
-        `<rect x="${padL + idx * 140}" y="4" width="10" height="10" fill="${colors[k]}" rx="2" />` +
-        `<text x="${padL + idx * 140 + 15}" y="13" fill="#cbd5e1" font-size="11">${escapeHtml(labels[k])}</text>`
+        `<rect x="${padL + idx * 140}" y="4" width="10" height="10" fill="${colors[k]}" rx="3" />` +
+        `<text x="${padL + idx * 140 + 15}" y="13" class="v54-svg-legend" font-size="11">${escapeHtml(labels[k])}</text>`
     )
     .join("");
 
   return `
     <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="30-Day Index Lift Curve">
-      <rect x="0" y="0" width="${w}" height="${h}" fill="#090d16" rx="8" />
+      <rect x="0" y="0" width="${w}" height="${h}" class="v54-svg-bg" rx="12" />
       ${legend}
-      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" />
-      <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#334155" />
-      <text x="6" y="${padT + 10}" fill="#94a3b8" font-size="10">${fmtNum(Math.round(maxVal))}</text>
-      <text x="6" y="${padT + plotH}" fill="#94a3b8" font-size="10">0</text>
-      <text x="${padL}" y="${h - 10}" fill="#94a3b8" font-size="10">Day 1</text>
-      <text x="${padL + plotW / 2 - 20}" y="${h - 10}" fill="#94a3b8" font-size="10">Day ${Math.ceil(series.length / 2)}</text>
-      <text x="${w - padR - 42}" y="${h - 10}" fill="#94a3b8" font-size="10">Day ${series.length}</text>
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" class="v54-svg-axis" />
+      <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" class="v54-svg-axis" />
+      <text x="6" y="${padT + 10}" class="v54-svg-label" font-size="10">${fmtNum(Math.round(maxVal))}</text>
+      <text x="6" y="${padT + plotH}" class="v54-svg-label" font-size="10">0</text>
+      <text x="${padL}" y="${h - 10}" class="v54-svg-label" font-size="10">Day 1</text>
+      <text x="${padL + plotW / 2 - 20}" y="${h - 10}" class="v54-svg-label" font-size="10">Day ${Math.ceil(series.length / 2)}</text>
+      <text x="${w - padR - 42}" y="${h - 10}" class="v54-svg-label" font-size="10">Day ${series.length}</text>
       ${paths}
     </svg>
   `;
@@ -88,15 +88,15 @@ export function renderMatrixBubbleSvg(rows) {
   const maxViews = Math.max(1000, ...rows.map((r) => Number(r.expected_views || 0)));
 
   const platColors = {
-    xiaohongshu: "#f43f5e",
-    douyin: "#3b82f6",
+    xiaohongshu: "#ff3b30",
+    douyin: "#0866ff",
     bilibili: "#ec4899",
-    wechat_channels: "#10b981",
-    tiktok: "#14b8a6",
+    wechat_channels: "#34c759",
+    tiktok: "#0d9488",
     youtube: "#ef4444",
-    instagram: "#a855f7",
-    facebook: "#60a5fa",
-    x_twitter: "#94a3b8",
+    instagram: "#af52de",
+    facebook: "#3b82f6",
+    x_twitter: "#64748b",
   };
 
   const bubbles = rows
@@ -106,23 +106,23 @@ export function renderMatrixBubbleSvg(rows) {
       const x = padL + ((fit - 0.5) / 1.0) * plotW;
       const y = padT + plotH - (roas / maxRoas) * plotH;
       const rad = 10 + (Number(r.expected_views || 0) / maxViews) * 18;
-      const col = platColors[r.platform] || "#38bdf8";
+      const col = platColors[r.platform] || "#0ea5e9";
       const label = escapeHtml(String(r.account_name || "").split(" ")[0].slice(0, 12));
       return (
-        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${col}" fill-opacity="0.65" stroke="${col}" stroke-width="1.5" />` +
-        `<text x="${x.toFixed(1)}" y="${(y - rad - 4).toFixed(1)}" fill="#e2e8f0" font-size="10.5" text-anchor="middle">${label} (${roas.toFixed(2)}x)</text>`
+        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${col}" fill-opacity="0.55" stroke="${col}" stroke-width="1.5" />` +
+        `<text x="${x.toFixed(1)}" y="${(y - rad - 4).toFixed(1)}" class="v54-svg-bubble-label" font-size="10.5" text-anchor="middle">${label} (${roas.toFixed(2)}x)</text>`
       );
     })
     .join("");
 
   return `
     <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Creator Matrix Fit vs ROAS Bubble Chart">
-      <rect x="0" y="0" width="${w}" height="${h}" fill="#090d16" rx="8" />
-      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" />
-      <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#334155" />
-      <text x="${padL + plotW / 2}" y="${h - 8}" fill="#94a3b8" font-size="11" text-anchor="middle">人货契合度乘数 (Account-Product Fit 0.5x → 1.5x)</text>
-      <text x="8" y="${padT + 10}" fill="#94a3b8" font-size="10">ROAS ${maxRoas.toFixed(1)}x</text>
-      <text x="8" y="${padT + plotH}" fill="#94a3b8" font-size="10">0x</text>
+      <rect x="0" y="0" width="${w}" height="${h}" class="v54-svg-bg" rx="12" />
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" class="v54-svg-axis" />
+      <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" class="v54-svg-axis" />
+      <text x="${padL + plotW / 2}" y="${h - 8}" class="v54-svg-label" font-size="11" text-anchor="middle">人货契合度乘数 (Account-Product Fit 0.5x → 1.5x)</text>
+      <text x="8" y="${padT + 10}" class="v54-svg-label" font-size="10">ROAS ${maxRoas.toFixed(1)}x</text>
+      <text x="8" y="${padT + plotH}" class="v54-svg-label" font-size="10">0x</text>
       ${bubbles}
     </svg>
   `;
@@ -153,24 +153,24 @@ export function renderBacktestComparisonSvg(pairs) {
       const hAct = (Number(p.actual_gmv_rmb || 0) / maxGmv) * plotH;
       const lbl = escapeHtml(String(p.channel || "").slice(0, 6));
       return (
-        `<rect x="${x0.toFixed(1)}" y="${(padT + plotH - hPred).toFixed(1)}" width="${barW.toFixed(1)}" height="${hPred.toFixed(1)}" fill="#3b82f6" rx="2" />` +
-        `<rect x="${(x0 + barW + 2).toFixed(1)}" y="${(padT + plotH - hAct).toFixed(1)}" width="${barW.toFixed(1)}" height="${hAct.toFixed(1)}" fill="#10b981" rx="2" />` +
-        `<text x="${(x0 + barW).toFixed(1)}" y="${h - 14}" fill="#94a3b8" font-size="9.5" text-anchor="middle">${lbl}</text>`
+        `<rect x="${x0.toFixed(1)}" y="${(padT + plotH - hPred).toFixed(1)}" width="${barW.toFixed(1)}" height="${hPred.toFixed(1)}" fill="#0866ff" rx="3" />` +
+        `<rect x="${(x0 + barW + 2).toFixed(1)}" y="${(padT + plotH - hAct).toFixed(1)}" width="${barW.toFixed(1)}" height="${hAct.toFixed(1)}" fill="#34c759" rx="3" />` +
+        `<text x="${(x0 + barW).toFixed(1)}" y="${h - 14}" class="v54-svg-label" font-size="9.5" text-anchor="middle">${lbl}</text>`
       );
     })
     .join("");
 
   return `
     <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Predicted vs Actual GMV Backtest">
-      <rect x="0" y="0" width="${w}" height="${h}" fill="#090d16" rx="8" />
-      <rect x="${padL}" y="6" width="10" height="10" fill="#3b82f6" rx="2" />
-      <text x="${padL + 15}" y="15" fill="#cbd5e1" font-size="11">投前预测 GMV (Predicted RMB)</text>
-      <rect x="${padL + 220}" y="6" width="10" height="10" fill="#10b981" rx="2" />
-      <text x="${padL + 235}" y="15" fill="#cbd5e1" font-size="11">实际结案 GMV (Actual RMB)</text>
-      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" />
-      <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#334155" />
-      <text x="6" y="${padT + 10}" fill="#94a3b8" font-size="10">¥${fmtNum(Math.round(maxGmv))}</text>
-      <text x="6" y="${padT + plotH}" fill="#94a3b8" font-size="10">¥0</text>
+      <rect x="0" y="0" width="${w}" height="${h}" class="v54-svg-bg" rx="12" />
+      <rect x="${padL}" y="6" width="10" height="10" fill="#0866ff" rx="3" />
+      <text x="${padL + 15}" y="15" class="v54-svg-legend" font-size="11">投前预测 GMV (Predicted RMB)</text>
+      <rect x="${padL + 220}" y="6" width="10" height="10" fill="#34c759" rx="3" />
+      <text x="${padL + 235}" y="15" class="v54-svg-legend" font-size="11">实际结案 GMV (Actual RMB)</text>
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" class="v54-svg-axis" />
+      <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" class="v54-svg-axis" />
+      <text x="6" y="${padT + 10}" class="v54-svg-label" font-size="10">¥${fmtNum(Math.round(maxGmv))}</text>
+      <text x="6" y="${padT + plotH}" class="v54-svg-label" font-size="10">¥0</text>
       ${bars}
     </svg>
   `;
@@ -203,18 +203,18 @@ export function renderGeoHalfLifeDecaySvg(decay) {
   const y50 = padT + plotH * 0.5;
   return `
     <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="11-Day AI Citation Half-Life Decay Curve">
-      <rect x="0" y="0" width="${w}" height="${h}" fill="#090d16" rx="8" />
-      <rect x="${padL}" y="6" width="10" height="10" fill="#8b5cf6" rx="2" />
-      <text x="${padL + 15}" y="15" fill="#cbd5e1" font-size="11">AI 引用留存率 Retention % (Half-Life=${decay.half_life_days || 11}d)</text>
-      <line x1="${padL}" y1="${y50.toFixed(1)}" x2="${w - padR}" y2="${y50.toFixed(1)}" stroke="#475569" stroke-dasharray="4 4" />
-      <text x="6" y="${(y50 + 4).toFixed(1)}" fill="#94a3b8" font-size="10">50%</text>
-      <line x1="${x14.toFixed(1)}" y1="${padT}" x2="${x14.toFixed(1)}" y2="${padT + plotH}" stroke="#14b8a6" stroke-dasharray="5 3" />
-      <text x="${(x14 + 4).toFixed(1)}" y="${padT + 14}" fill="#5eead4" font-size="10.5">Day 14 建议脉冲补种 (${decay.retention_at_day_14_pct}%)</text>
-      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" />
-      <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="#334155" />
-      <text x="6" y="${padT + 10}" fill="#94a3b8" font-size="10">100%</text>
-      <text x="6" y="${padT + plotH}" fill="#94a3b8" font-size="10">0%</text>
-      <path d="${points}" fill="none" stroke="#8b5cf6" stroke-width="2.5" />
+      <rect x="0" y="0" width="${w}" height="${h}" class="v54-svg-bg" rx="12" />
+      <rect x="${padL}" y="6" width="10" height="10" fill="#af52de" rx="3" />
+      <text x="${padL + 15}" y="15" class="v54-svg-legend" font-size="11">AI 引用留存率 Retention % (Half-Life=${decay.half_life_days || 11}d)</text>
+      <line x1="${padL}" y1="${y50.toFixed(1)}" x2="${w - padR}" y2="${y50.toFixed(1)}" class="v54-svg-grid" />
+      <text x="6" y="${(y50 + 4).toFixed(1)}" class="v54-svg-label" font-size="10">50%</text>
+      <line x1="${x14.toFixed(1)}" y1="${padT}" x2="${x14.toFixed(1)}" y2="${padT + plotH}" class="v54-svg-pulse-line" />
+      <text x="${(x14 + 4).toFixed(1)}" y="${padT + 14}" class="v54-svg-pulse-text" font-size="10.5">Day 14 建议脉冲补种 (${decay.retention_at_day_14_pct}%)</text>
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" class="v54-svg-axis" />
+      <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" class="v54-svg-axis" />
+      <text x="6" y="${padT + 10}" class="v54-svg-label" font-size="10">100%</text>
+      <text x="6" y="${padT + plotH}" class="v54-svg-label" font-size="10">0%</text>
+      <path d="${points}" fill="none" stroke="#af52de" stroke-width="2.5" />
     </svg>
   `;
 }

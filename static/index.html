@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>via54SocialROI v4.0 | 三大独立模块：社媒区间估算、单账号内容测评与 All-EO 六层全景工作台</title>
-<link rel="icon" type="image/svg+xml" href="static/favicon.svg" />
-<link rel="icon" type="image/png" href="static/favicon.png" />
+<link rel="icon" type="image/svg+xml" href="static/favicon.svg?v=20261216a1" />
+<link rel="icon" type="image/png" href="static/favicon.png?v=20261216a1" />
 <link rel="stylesheet" href="static/css/tokens.css" />
 <link rel="stylesheet" href="static/css/layout.css" />
 <link rel="stylesheet" href="static/css/components.css" />
@@ -19,14 +19,15 @@
 <aside class="saas-sidebar" id="appSidebar">
 <div class="sidebar-header">
 <div class="v54-side-top">
-  <img class="v54-side-lockup" src="static/via54lab-navbar-dark.png" alt="via54Lab"/>
+  <span class="logo-light"><img class="v54-side-lockup" src="static/via54lab-lockup-navbar.svg?v=20261216b1" alt="via54Lab"/></span>
+  <span class="logo-dark"><img class="v54-side-lockup" src="static/via54lab-lockup-navbar-dark.svg?v=20261216b1" alt="via54Lab"/></span>
   <button class="sidebar-mobile-close" id="btnMobileSidebarClose" type="button" aria-label="Close Menu">✕</button>
 </div>
 <div class="v54-side-app-row">
   <div class="sidebar-logo-icon v54-clean-icon"><img src="static/favicon.png" alt="via54SocialROI" width="34" height="34"/></div>
   <div class="sidebar-brand-text">
     <h1>via54SocialROI</h1>
-    <p>v5.0 UIX · Open-Core</p>
+    <p>v6.0 HIG · Open-Core</p>
   </div>
 </div>
 </div>
@@ -152,6 +153,11 @@
 </div>
 
 <button class="btn btn-sm" id="currencyToggleBtn" type="button" title="切换驾驶舱金额显示币种">💱 显示: ¥ RMB</button>
+
+<div class="v54-seg" id="themeSwitchGroup" role="group" aria-label="Theme Switcher">
+<button class="v54-seg-btn is-active" id="btnThemeLight" data-theme-choice="light" type="button" aria-pressed="true" title="浅色模式 / Light">☀️ 浅色</button>
+<button class="v54-seg-btn" id="btnThemeDark" data-theme-choice="dark" type="button" aria-pressed="false" title="深色模式 / Dark">🌙 深色</button>
+</div>
 
 <span class="pill cursor-pointer" id="marvisPillBadge" title="腾讯 Marvis — 当前测试最好的社交媒体监测 Agent 客户端">
 <span class="dot"></span>

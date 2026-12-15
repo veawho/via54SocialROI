@@ -108,6 +108,36 @@ const REGION_BTN_FOR_VIEW = {
   "global-dtc": "btnRegionGlobal",
 };
 
+const THEME_STORAGE_KEY = "via54_theme";
+
+function resolveSavedTheme() {
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return saved === "dark" || saved === "light" ? saved : "light";
+  } catch (_) {
+    return "light";
+  }
+}
+
+function applyTheme(theme, persist = false) {
+  const next = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", next);
+  if (persist) {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch (_) {
+      /* ignore storage restrictions */
+    }
+  }
+  document.querySelectorAll("#themeSwitchGroup .v54-seg-btn[data-theme-choice]").forEach((btn) => {
+    const active = btn.dataset.themeChoice === next;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
+applyTheme(resolveSavedTheme(), false);
+
 function isMobileViewport() {
   return window.matchMedia("(max-width: 768px)").matches;
 }
@@ -245,6 +275,11 @@ function wireEvents() {
       el("appSidebar")?.classList.remove("mobile-open");
       el("mobileSidebarBackdrop")?.classList.remove("active");
     }
+  });
+
+  // Theme Switcher (Light / Dark via localStorage['via54_theme'])
+  document.querySelectorAll("#themeSwitchGroup .v54-seg-btn[data-theme-choice]").forEach((btn) => {
+    btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice, true));
   });
 
   // 3-Module Switcher Bar
@@ -516,6 +551,7 @@ async function initWorkbench() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  applyTheme(resolveSavedTheme(), false);
   wireEvents();
   initWorkbench();
 });

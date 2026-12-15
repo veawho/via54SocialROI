@@ -1,23 +1,226 @@
-/* via54SocialROIPro v4.0.0 Design Tokens & CSP-Safe Utilities (zero inline styles required) */
-:root {
-  --bg-dark: #040d24;
-  --bg-deep: #020817;
-  --bg-card: #091536;
-  --bg-panel: #0f204b;
-  --border: rgba(56, 189, 248, 0.20);
-  --border-subtle: rgba(56, 189, 248, 0.14);
-  --text-main: #f4f8ff;
-  --text-sub: #cbd9f2;
-  --text-body: #b8c9e8;
-  --text-muted: #8ea6d0;
-  --primary: #0866ff;
-  --primary-hover: #1e88ff;
-  --accent-teal: #14b8a6;
-  --accent-teal-dark: #0d9488;
-  --accent-amber: #f59e0b;
-  --accent-rose: #f43f5e;
-  --accent-purple: #8b5cf6;
-  --accent-emerald: #10b981;
+/* ============================================================================
+ * via54Lab OS — SocialROI Design Tokens & CSP-Safe Utilities (v6.0)
+ * Architecture: Tencent Marvis × macOS Sequoia × iOS 18 Liquid Glass HIG
+ * Persistence: [data-theme="light"|"dark"] via localStorage['via54_theme']
+ * Zero inline styles required.
+ * ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces & Canvas (Marvis Porcelain × macOS Daylight) */
+  --v54-bg: #F5F6F8;
+  --v54-card: #FFFFFF;
+  --v54-card-translucent: rgba(255, 255, 255, 0.86);
+  --v54-subtle: #EEF0F4;
+  --v54-subtle-alpha: rgba(15, 15, 15, 0.035);
+  --v54-subtle-hover: rgba(15, 15, 15, 0.06);
+
+  /* Liquid Glass Materials */
+  --v54-glass: rgba(255, 255, 255, 0.78);
+  --v54-glass-elevated: rgba(255, 255, 255, 0.88);
+  --v54-glass-blur: blur(24px) saturate(180%);
+  --v54-glass-border: rgba(0, 0, 0, 0.07);
+  --v54-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.90);
+  --v54-backdrop-scrim: rgba(17, 19, 24, 0.28);
+
+  /* Hairline Borders */
+  --v54-border: rgba(0, 0, 0, 0.07);
+  --v54-border-strong: rgba(0, 0, 0, 0.13);
+
+  /* Typography Ink */
+  --v54-text: #111318;
+  --v54-text-secondary: #4B5565;
+  --v54-text-muted: #7A8496;
+
+  /* Brand & Apple HIG Accents */
+  --v54-accent: #0866FF;
+  --v54-accent-hover: #0052D9;
+  --v54-accent-secondary: #0EA5E9;
+  --v54-accent-soft: rgba(8, 102, 255, 0.10);
+  --v54-accent-border: rgba(8, 102, 255, 0.24);
+
+  /* Marvis Primary Pill Ink */
+  --v54-pill-ink: #111318;
+  --v54-pill-ink-hover: #262A34;
+  --v54-pill-ink-text: #FFFFFF;
+
+  /* Apple HIG Semantics (Light-tuned >=4.5:1 ink) */
+  --v54-green: #34C759;
+  --v54-green-soft: rgba(52, 199, 89, 0.12);
+  --v54-green-ink: #167934;
+  --v54-teal: #0D9488;
+  --v54-teal-soft: rgba(13, 148, 136, 0.11);
+  --v54-teal-ink: #0F766E;
+  --v54-sky-ink: #0369A1;
+  --v54-amber: #FF9500;
+  --v54-amber-soft: rgba(255, 149, 0, 0.13);
+  --v54-amber-ink: #9A5500;
+  --v54-red: #FF3B30;
+  --v54-red-soft: rgba(255, 59, 48, 0.10);
+  --v54-red-ink: #B42318;
+  --v54-purple: #AF52DE;
+  --v54-purple-soft: rgba(175, 82, 222, 0.12);
+  --v54-purple-ink: #7D2BA8;
+
+  /* Soft Diffused Elevation */
+  --v54-shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.03);
+  --v54-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+  --v54-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.06);
+  --v54-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.09);
+  --v54-shadow-glass: 0 8px 28px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.03);
+
+  /* Segmented Control */
+  --v54-seg-bg: rgba(15, 15, 15, 0.055);
+  --v54-seg-thumb: #FFFFFF;
+  --v54-seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.09), 0 1px 1px rgba(0, 0, 0, 0.04);
+
+  /* Terminal / Report Surface */
+  --v54-term-bg: #F8F9FB;
+  --v54-term-border: rgba(0, 0, 0, 0.08);
+  --v54-term-text: #1E2430;
+  --v54-term-muted: #64748B;
+
+  /* Typography Stacks */
+  --v54-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Segoe UI", sans-serif;
+  --v54-font-mono: "SF Mono", "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+
+  /* Concentric Radii & Touch Contract */
+  --v54-radius-shell: 24px;
+  --v54-radius-modal: 24px;
+  --v54-radius-card-lg: 20px;
+  --v54-radius-card: 16px;
+  --v54-radius-control: 12px;
+  --v54-radius-input: 10px;
+  --v54-radius-sm: 8px;
+  --v54-radius-pill: 9999px;
+  --v54-touch-min: 44px;
+
+  /* HIG Motion & Focus */
+  --v54-ease-apple: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --v54-ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+  --v54-dur-fast: 150ms;
+  --v54-dur-std: 240ms;
+  --v54-focus-ring: 0 0 0 3px rgba(8, 102, 255, 0.24);
+
+  /* Legacy Workbench Token Aliases (Light) */
+  --bg-dark: var(--v54-bg);
+  --bg-deep: var(--v54-subtle);
+  --bg-card: var(--v54-card);
+  --bg-panel: var(--v54-subtle);
+  --border: var(--v54-border);
+  --border-subtle: var(--v54-border);
+  --text-main: var(--v54-text);
+  --text-sub: var(--v54-text-secondary);
+  --text-body: var(--v54-text-secondary);
+  --text-muted: var(--v54-text-muted);
+  --primary: var(--v54-accent);
+  --primary-hover: var(--v54-accent-hover);
+  --accent-teal: #14B8A6;
+  --accent-teal-dark: #0D9488;
+  --accent-amber: #FF9500;
+  --accent-rose: #FF3B30;
+  --accent-purple: #AF52DE;
+  --accent-emerald: #34C759;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces & Canvas (Marvis #1C1C1E/#282828 × macOS Dark Liquid Glass) */
+  --v54-bg: #111215;
+  --v54-card: #1D1E22;
+  --v54-card-translucent: rgba(32, 33, 38, 0.82);
+  --v54-subtle: #25272D;
+  --v54-subtle-alpha: rgba(255, 255, 255, 0.05);
+  --v54-subtle-hover: rgba(255, 255, 255, 0.09);
+
+  /* Liquid Glass Materials */
+  --v54-glass: rgba(28, 29, 34, 0.78);
+  --v54-glass-elevated: rgba(36, 37, 43, 0.88);
+  --v54-glass-border: rgba(255, 255, 255, 0.09);
+  --v54-specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --v54-backdrop-scrim: rgba(0, 0, 0, 0.62);
+
+  /* Hairline Borders */
+  --v54-border: rgba(255, 255, 255, 0.08);
+  --v54-border-strong: rgba(255, 255, 255, 0.15);
+
+  /* Typography Ink */
+  --v54-text: #F5F7FA;
+  --v54-text-secondary: #A8B0BE;
+  --v54-text-muted: #768092;
+
+  /* Brand & Apple HIG Accents */
+  --v54-accent: #0A84FF;
+  --v54-accent-hover: #409CFF;
+  --v54-accent-secondary: #38BDF8;
+  --v54-accent-soft: rgba(10, 132, 255, 0.16);
+  --v54-accent-border: rgba(10, 132, 255, 0.34);
+
+  /* Marvis Primary Pill Ink */
+  --v54-pill-ink: #F5F7FA;
+  --v54-pill-ink-hover: #FFFFFF;
+  --v54-pill-ink-text: #111215;
+
+  /* Apple HIG Semantics (Dark Tuned) */
+  --v54-green: #30D158;
+  --v54-green-soft: rgba(48, 209, 88, 0.16);
+  --v54-green-ink: #6CE48A;
+  --v54-teal: #2DD4BF;
+  --v54-teal-soft: rgba(45, 212, 191, 0.15);
+  --v54-teal-ink: #5EEAD4;
+  --v54-sky-ink: #38BDF8;
+  --v54-amber: #FF9F0A;
+  --v54-amber-soft: rgba(255, 159, 10, 0.17);
+  --v54-amber-ink: #FFC057;
+  --v54-red: #FF453A;
+  --v54-red-soft: rgba(255, 69, 58, 0.16);
+  --v54-red-ink: #FF827A;
+  --v54-purple: #BF5AF2;
+  --v54-purple-soft: rgba(191, 90, 242, 0.16);
+  --v54-purple-ink: #DA98FB;
+
+  /* Soft Diffused Elevation */
+  --v54-shadow-xs: 0 1px 4px rgba(0, 0, 0, 0.24);
+  --v54-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.30);
+  --v54-shadow-md: 0 12px 34px rgba(0, 0, 0, 0.44);
+  --v54-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.58);
+  --v54-shadow-glass: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.04);
+
+  /* Segmented Control */
+  --v54-seg-bg: rgba(255, 255, 255, 0.07);
+  --v54-seg-thumb: #2C2E35;
+  --v54-seg-shadow: 0 2px 6px rgba(0, 0, 0, 0.36);
+
+  /* Terminal / Report Surface */
+  --v54-term-bg: #15161A;
+  --v54-term-border: rgba(255, 255, 255, 0.08);
+  --v54-term-text: #EAECEF;
+  --v54-term-muted: #8E97A8;
+
+  --v54-focus-ring: 0 0 0 3px rgba(10, 132, 255, 0.36);
+
+  /* Legacy Aliases (Dark) */
+  --bg-dark: var(--v54-bg);
+  --bg-deep: #15161A;
+  --bg-card: var(--v54-card);
+  --bg-panel: var(--v54-subtle);
+  --border: var(--v54-border);
+  --border-subtle: var(--v54-border);
+  --text-main: var(--v54-text);
+  --text-sub: var(--v54-text-secondary);
+  --text-body: var(--v54-text-secondary);
+  --text-muted: var(--v54-text-muted);
+  --primary: var(--v54-accent);
+  --primary-hover: var(--v54-accent-hover);
+  --accent-teal: #2DD4BF;
+  --accent-teal-dark: #0D9488;
+  --accent-amber: #FF9F0A;
+  --accent-rose: #FF453A;
+  --accent-purple: #BF5AF2;
+  --accent-emerald: #30D158;
 }
 
 * {
@@ -26,12 +229,84 @@
   padding: 0;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+
 body {
-  font-family: "Inter", "Segoe UI Variable Display", "Microsoft YaHei UI", "PingFang SC", sans-serif;
-  background: var(--bg-dark);
-  color: var(--text-main);
+  font-family: var(--v54-font-sans);
+  background: var(--v54-bg);
+  color: var(--v54-text);
   line-height: 1.5;
-  font-size: 13px;
+  font-size: 13.5px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--v54-dur-std) var(--v54-ease-apple),
+              color var(--v54-dur-std) var(--v54-ease-apple);
+}
+
+code,
+pre,
+kbd,
+samp,
+.v54-mono {
+  font-family: var(--v54-font-mono);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--v54-focus-ring);
+}
+
+/* Brand Theme Lockup Visibility (v5.0 A1 Contract) */
+.logo-light {
+  display: inline-flex;
+  align-items: center;
+}
+.logo-dark {
+  display: none;
+  align-items: center;
+}
+[data-theme="dark"] .logo-light {
+  display: none;
+}
+[data-theme="dark"] .logo-dark {
+  display: inline-flex;
+}
+
+/* Reduced Transparency & Reduced Motion Accessibility Fallbacks */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme="light"] {
+    --v54-glass: #FFFFFF;
+    --v54-glass-elevated: #FFFFFF;
+    --v54-card-translucent: #FFFFFF;
+    --v54-glass-blur: none;
+  }
+  [data-theme="dark"] {
+    --v54-glass: #1D1E22;
+    --v54-glass-elevated: #25272D;
+    --v54-card-translucent: #1D1E22;
+    --v54-glass-blur: none;
+  }
+  .saas-sidebar,
+  .saas-top-navbar,
+  .modal-dialog {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* CSP-Safe Utility Classes */
@@ -64,71 +339,87 @@ body {
 .p-8 { padding: 8px; }
 .p-10 { padding: 10px; }
 .p-12 { padding: 12px; }
-.text-xs { font-size: 10.5px; }
-.text-sm { font-size: 11.5px; }
-.text-md { font-size: 12.5px; }
-.text-lg { font-size: 14px; }
+.text-xs { font-size: 11px; }
+.text-sm { font-size: 12px; }
+.text-md { font-size: 13px; }
+.text-lg { font-size: 14.5px; }
 .text-xl { font-size: 18px; }
-.font-bold { font-weight: 700; }
-.font-extrabold { font-weight: 800; }
+.font-bold { font-weight: 600; }
+.font-extrabold { font-weight: 700; }
 .text-left { text-align: left; }
 .text-center { text-align: center; }
 .text-right { text-align: right; }
 .text-nowrap { white-space: nowrap; }
 .break-all { word-break: break-all; }
 .cursor-pointer { cursor: pointer; }
+.tabular-nums,
+.v54-tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
 
-.text-white { color: #ffffff; }
-.text-main { color: var(--text-main); }
-.text-sub { color: var(--text-sub); }
-.text-body { color: var(--text-body); }
-.text-muted { color: var(--text-muted); }
-.text-emerald { color: #34d399; }
-.text-emerald-soft { color: #6ee7b7; }
-.text-teal { color: #5eead4; }
-.text-blue { color: #60a5fa; }
-.text-blue-soft { color: #93c5fd; }
-.text-sky { color: #38bdf8; }
-.text-purple { color: #c4b5fd; }
-.text-amber { color: #fcd34d; }
-.text-rose { color: #fda4af; }
-.text-crimson { color: #f43f5e; }
+/* Theme-Adaptive Ink Utilities */
+.text-white { color: var(--v54-text); }
+.text-main { color: var(--v54-text); }
+.text-sub { color: var(--v54-text-secondary); }
+.text-body { color: var(--v54-text-secondary); }
+.text-muted { color: var(--v54-text-muted); }
+.text-emerald { color: var(--v54-green-ink); }
+.text-emerald-soft { color: var(--v54-green-ink); }
+.text-teal { color: var(--v54-teal-ink); }
+.text-blue { color: var(--v54-accent); }
+.text-blue-soft { color: var(--v54-accent); }
+.text-sky { color: var(--v54-sky-ink); }
+.text-purple { color: var(--v54-purple-ink); }
+.text-amber { color: var(--v54-amber-ink); }
+.text-rose { color: var(--v54-red-ink); }
+.text-crimson { color: var(--v54-red-ink); }
 
-.border-l-teal { border-left: 4px solid #14b8a6; }
-.border-l-blue { border-left: 4px solid #3b82f6; }
-.border-l-purple { border-left: 4px solid #8b5cf6; }
-.border-l-emerald { border-left: 4px solid #10b981; }
-.border-l-amber { border-left: 4px solid #f59e0b; }
-.border-l-rose { border-left: 4px solid #f43f5e; }
+.border-l-teal { border-left: 3px solid var(--v54-teal); }
+.border-l-blue { border-left: 3px solid var(--v54-accent); }
+.border-l-purple { border-left: 3px solid var(--v54-purple); }
+.border-l-emerald { border-left: 3px solid var(--v54-green); }
+.border-l-amber { border-left: 3px solid var(--v54-amber); }
+.border-l-rose { border-left: 3px solid var(--v54-red); }
 
-.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
-.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .grid-2 > *, .grid-3 > * { min-width: 0; }
-.grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .grid-auto-sm { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 .min-w-170 { min-width: 170px; }
 .ml-8 { margin-left: 8px; }
 
 .surface-inset {
-  background: #0f172a;
-  border: 1px solid #1e293b;
-  border-radius: 7px;
-  padding: 10px;
+  background: var(--v54-subtle);
+  border: 1px solid var(--v54-border);
+  border-radius: var(--v54-radius-control);
+  padding: 12px;
 }
 
 .surface-subtle {
-  background: rgba(30, 41, 59, 0.5);
-  border: 1px solid #334155;
-  border-radius: 8px;
+  background: var(--v54-subtle-alpha);
+  border: 1px solid var(--v54-border);
+  border-radius: var(--v54-radius-card);
   padding: 12px;
 }
 
 .surface-readonly {
-  background: #1e293b;
-  color: #94a3b8;
+  background: var(--v54-subtle);
+  color: var(--v54-text-muted);
 }
 
 .btn-hero-row {
-  padding: 7px 10px;
+  padding: 8px 12px;
   text-align: left;
 }
+
+/* Theme-Aware SVG Chart Primitives */
+.v54-svg-bg { fill: var(--v54-subtle); }
+.v54-svg-axis { stroke: var(--v54-border-strong); }
+.v54-svg-grid { stroke: var(--v54-border-strong); stroke-dasharray: 4 4; }
+.v54-svg-label { fill: var(--v54-text-muted); font-family: var(--v54-font-sans); }
+.v54-svg-legend { fill: var(--v54-text-secondary); font-family: var(--v54-font-sans); }
+.v54-svg-bubble-label { fill: var(--v54-text); font-family: var(--v54-font-sans); font-weight: 600; }
+.v54-svg-pulse-line { stroke: var(--v54-teal); stroke-dasharray: 5 3; }
+.v54-svg-pulse-text { fill: var(--v54-teal-ink); font-family: var(--v54-font-sans); font-weight: 600; }
