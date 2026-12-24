@@ -1,3 +1,15 @@
+<!-- via54Lab-brand-header:start -->
+<div align="center">
+  <img src="./assets/via54-icon-128.png?v=62" alt="via54SocialROI" width="64" height="64" />
+  <br/>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/via54lab-mark-dark.svg?v=71" />
+    <img src="./assets/via54lab-mark.svg?v=71" alt="54" height="36" />
+  </picture>
+  <p><strong>via54SocialROI</strong></p>
+</div>
+<!-- via54Lab-brand-header:end -->
+
 <div align="center">
 
 # via54SocialROI (v4.0.0 中文旗舰版)
@@ -126,3 +138,15 @@ python -m unittest discover -s tests -v
 ## 📄 开源许可
 
 本项目开源部分采用 **[MIT License](./LICENSE)** 授权。
+
+<!-- via54Lab-brand-footer:start -->
+<br/>
+---
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/via54lab-lockup-horizontal-dark.svg?v=71" />
+    <img src="./assets/via54lab-lockup-horizontal.svg?v=71" alt="via54Lab · Scalable Automation Lab" height="30" />
+  </picture>
+  <p><sub><a href="https://via54.net/index/">via54Lab · Scalable Automation Lab</a> · Brand Protocol v7.1 (D4)</sub></p>
+</div>
+<!-- via54Lab-brand-footer:end -->
