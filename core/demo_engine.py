@@ -502,7 +502,12 @@ def compute_global_geo_and_schema_readiness(
     som_perplexity = round(min(92.0, max(15.0, composite_geo * 1.05)), 1)
     som_google_ai = round(min(85.0, max(10.0, composite_geo * 0.88)), 1)
     som_claude = round(min(90.0, max(14.0, composite_geo * 0.98)), 1)
-    
+
+    brand_clean = (brand_name or "").strip().lower()
+    brand_stem = brand_clean.split("(")[0].strip() if brand_clean else ""
+    brand_anchored = bool(brand_stem and brand_stem in text[:140].lower())
+    ghost_status = "ANCHORED" if brand_anchored else "GHOST_CITATION_RISK"
+
     return {
         "framework": "Global SEO+GEO Dual Engine & Schema.org Verification (Aggarwal et al. / Martinez 2026)",
         "composite_global_geo_score": composite_geo,
@@ -520,6 +525,22 @@ def compute_global_geo_and_schema_readiness(
             "score": zero_click_score,
             "bluf_first_sentence_direct_answer": bluf_captured,
             "citation_slot_competition": "Competitive for Top 2-7 Generative Citation Slots",
+        },
+        "ai_crawler_policy_2026": {
+            "ai_search": ["OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "Amazonbot"],
+            "ai_user_agent": ["ChatGPT-User", "Claude-User", "Claude-Web", "Perplexity-User"],
+            "ai_training": ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended"],
+            "recommendation_cn": "区分训练爬虫与检索/引用爬虫：务必放行 OAI-SearchBot、Claude-SearchBot、PerplexityBot 及实时代理 Claude-User / Perplexity-User。",
+        },
+        "ghost_citation_guard": {
+            "brand_anchored_in_lead": brand_anchored,
+            "benchmark_ghost_rate_pct": 62,
+            "status": ghost_status,
+            "note_cn": (
+                "首段 140 字符已显式锚定品牌实体，可有效降低 Ghost Citation 隐形引用风险。"
+                if brand_anchored
+                else "实证约 62% 的 AI 引用存在 Ghost Citation（采用结论但未署名品牌）；建议在首段 140 字符内显式锚定品牌名与核心数据。"
+            ),
         },
         "global_4_ai_som_projection": {
             "chatgpt_search": som_chatgpt,
@@ -610,12 +631,26 @@ def compute_geo_bench_9_strategies(
 
     composite_score = round(sum(s["score"] * s["weight"] for s in strategies) * 10.0, 1)
 
+    b_stem = (brand_name or "").strip().lower().split("(")[0].strip()
+    brand_mentions = text.lower().count(b_stem) if b_stem else 0
+    brand_in_lead = bool(b_stem and b_stem in text[:140].lower())
+
     return {
         "framework": "KDD 2024 GEO-bench 9-Strategy Optimization Protocol (Aggarwal et al.)",
         "composite_geo_bench_score": composite_score,
         "grade": "S (卓越)" if composite_score >= 85 else ("A (良好)" if composite_score >= 70 else ("B (合格)" if composite_score >= 55 else "C (亟待优化)")),
         "strategies": strategies,
         "top_improvement_areas": [s["name_cn"] for s in sorted(strategies, key=lambda x: x["score"])[:3]],
+        "ghost_citation_audit": {
+            "brand_anchored_in_lead": brand_in_lead,
+            "brand_mentions": brand_mentions,
+            "benchmark_ghost_rate_pct": 62,
+            "warning_cn": (
+                "品牌实体已在首段显式锚定，降低被 AI 隐形引用 (Ghost Citation) 风险。"
+                if brand_in_lead
+                else "警告：首段未出现品牌名。行业实证约 62% 的 AI 引用只摘录观点而不署名品牌 (Ghost Citation)，请将品牌与核心数字绑在同一句首段。"
+            ),
+        },
     }
 
 

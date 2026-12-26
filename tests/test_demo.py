@@ -150,7 +150,8 @@ class TestVia54SocialROIOpenCoreDemo(unittest.TestCase):
             )
 
         # 2. Verify Skill & Plugin manifests exist and parse cleanly
-        self.assertTrue((REPO_ROOT / "via54socialroi" / "SKILL.md").exists())
+        self.assertTrue((REPO_ROOT / "skills" / "via54-socialroi" / "SKILL.md").exists())
+        self.assertTrue((REPO_ROOT / "skills" / "via54socialroi" / "SKILL.md").exists())
         self.assertTrue((REPO_ROOT / "plugin" / "index.js").exists())
         self.assertTrue((REPO_ROOT / "plugin" / "index.d.ts").exists())
 
@@ -511,6 +512,47 @@ class TestVia54SocialROIOpenCoreDemo(unittest.TestCase):
         finally:
             srv.shutdown()
             srv.server_close()
+
+    def test_18_2026_geo_crawlers_indexnow_and_ghost_citation(self) -> None:
+        from core.demo_engine import compute_global_geo_and_schema_readiness
+        from core.demo_v4_modules import evaluate_all_eo_sandbox
+
+        script = "Kefujia Cica Serum ($29.99) clinical study shows 42% redness reduction. FAQ: safe for sensitive skin?"
+        gg = compute_global_geo_and_schema_readiness(script, "Kefujia", "Cica Serum")
+        self.assertIn("ai_crawler_policy_2026", gg)
+        pol = gg["ai_crawler_policy_2026"]
+        self.assertIn("Claude-SearchBot", pol["ai_search"])
+        self.assertIn("Claude-User", pol["ai_user_agent"])
+        self.assertIn("Perplexity-User", pol["ai_user_agent"])
+        self.assertIn("ghost_citation_guard", gg)
+        self.assertTrue(gg["ghost_citation_guard"]["brand_anchored_in_lead"])
+        self.assertEqual(gg["ghost_citation_guard"]["status"], "ANCHORED")
+
+        b9 = compute_geo_bench_9_strategies(script, "Kefujia", "Cica Serum")
+        self.assertIn("ghost_citation_audit", b9)
+        self.assertTrue(b9["ghost_citation_audit"]["brand_anchored_in_lead"])
+
+        eo_ok = evaluate_all_eo_sandbox({
+            "brand_name": "Kefujia",
+            "product_name": "Cica Serum",
+            "industry": "healthcare_medical",
+            "content_text": script,
+        })
+        self.assertIn("checks", eo_ok["layers"]["seo"])
+        self.assertIn("ghost_citation_guard", eo_ok["layers"]["geo"])
+        self.assertEqual(eo_ok["layers"]["geo"]["ghost_citation_guard"]["status"], "ANCHORED")
+
+        eo_pen = evaluate_all_eo_sandbox({
+            "brand_name": "Kefujia",
+            "product_name": "Cica Serum",
+            "industry": "healthcare_medical",
+            "content_text": "Clinical study shows redness reduction without brand in opening.",
+            "has_indexnow": False,
+            "has_clean_i18n_subdir": False,
+            "og_image_is_raster": False,
+        })
+        self.assertLess(eo_pen["layers"]["seo"]["score_100"], eo_ok["layers"]["seo"]["score_100"])
+        self.assertEqual(eo_pen["layers"]["geo"]["ghost_citation_guard"]["status"], "GHOST_RISK")
 
 
 if __name__ == "__main__":

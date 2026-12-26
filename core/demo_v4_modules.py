@@ -901,6 +901,11 @@ def run_geo_schema_check_sandbox(
         "priority": "P3_NON_KPI",
         "note_cn": "实证约 97% 站点暂无 AI 爬虫高频抓 llms.txt，仅建议低成本补充，不作 KPI。",
     }
+    gg["indexnow_readiness_note"] = {
+        "priority": "P1_INDEXING",
+        "engines": ["Bing", "Microsoft Copilot", "Perplexity", "Yandex", "Naver"],
+        "note_cn": "接入 IndexNow 协议可在内容发布后秒级通知 Bing / Copilot / Perplexity 抓取更新。",
+    }
 
     s1 = round(0.85 if brand_name.lower() in text else 0.55, 2)
     s2 = round(0.88 if len(content_text) > 60 else 0.52, 2)
@@ -994,7 +999,15 @@ def evaluate_all_eo_sandbox(payload: Dict[str, Any]) -> Dict[str, Any]:
     content_signals = bool(payload.get("content_signals_declared", True))
     has_json_ld = bool(payload.get("has_json_ld_graph", True))
     has_llms_txt = bool(payload.get("has_llms_txt", False))
+    has_indexnow = bool(payload.get("has_indexnow", True))
+    has_clean_i18n_subdir = bool(payload.get("has_clean_i18n_subdir", True))
+    og_image_is_raster = bool(payload.get("og_image_is_raster", True))
 
+    seo_penalty = (
+        (0.0 if has_indexnow else 6.0)
+        + (0.0 if has_clean_i18n_subdir else 6.0)
+        + (0.0 if og_image_is_raster else 4.0)
+    )
     seo_score = round(
         min(
             100.0,
@@ -1004,7 +1017,8 @@ def evaluate_all_eo_sandbox(payload: Dict[str, Any]) -> Dict[str, Any]:
                 + (12.0 if has_sitemap else 0.0)
                 + (10.0 if has_canonical else 0.0)
                 + (15.0 if ssr_rendered else 0.0)
-                + (8.0 if has_json_ld else 0.0),
+                + (8.0 if has_json_ld else 0.0)
+                - seo_penalty,
             ),
         ),
         1,
@@ -1102,6 +1116,29 @@ def evaluate_all_eo_sandbox(payload: Dict[str, Any]) -> Dict[str, Any]:
     poison_terms = re.findall(r"(prompt injection|ignore previous|系统提示词|越狱)", text, re.IGNORECASE)
     anti_poison_passed = len(poison_terms) == 0
 
+    brand_stem = brand.lower().split("(")[0].strip() if brand else ""
+    brand_in_opening = bool(brand_stem and brand_stem in text[:140].lower())
+    ghost_citation_guard = {
+        "brand_in_opening": brand_in_opening,
+        "benchmark_ghost_rate_pct": 62,
+        "status": "ANCHORED" if brand_in_opening else "GHOST_RISK",
+        "note_cn": (
+            "首段 140 字内已锚定品牌实体，可有效降低 Ghost Citation 隐形引用风险。"
+            if brand_in_opening
+            else "约 62% AI 引用为 Ghost Citation（摘录观点但不带品牌名），建议在首段 140 字内绑定品牌实体与关键数据。"
+        ),
+    }
+
+    seo_findings = [
+        f"基线排名分 {seo_score}/100（Sitemap/Canonical/SSR {'齐备' if (has_sitemap and has_canonical and ssr_rendered) else '有缺失'}）"
+    ]
+    if not has_indexnow:
+        seo_findings.append("未启用 IndexNow 秒级索引推送 (-6 分)")
+    if not has_clean_i18n_subdir:
+        seo_findings.append("多语言未使用独立子目录 /en/（?lang= 参数易触发 Canonical 冲突，-6 分）")
+    if not og_image_is_raster:
+        seo_findings.append("og:image 仍使用 SVG 格式，主流社交平台无法渲染预览卡片 (-4 分)")
+
     return {
         "success": True,
         "overall_eo_score_100": overall,
@@ -1120,7 +1157,22 @@ def evaluate_all_eo_sandbox(payload: Dict[str, Any]) -> Dict[str, Any]:
             "seo": {
                 "score_100": seo_score,
                 "taxonomy": {"code": "SEO", "short_goal_cn": "被搜到", "name_cn": "传统检索与技术可抓取性", "consensus_level": "HIGH_CONSENSUS", "consensus_badge_cn": "高共识"},
-                "findings_cn": [f"基线排名分 {seo_score}/100（Sitemap/Canonical/SSR {'齐备' if (has_sitemap and has_canonical and ssr_rendered) else '有缺失'}）"],
+                "checks": {
+                    "has_sitemap": has_sitemap,
+                    "has_canonical": has_canonical,
+                    "ssr_rendered": ssr_rendered,
+                    "has_indexnow": has_indexnow,
+                    "has_clean_i18n_subdir": has_clean_i18n_subdir,
+                    "og_image_is_raster": og_image_is_raster,
+                    "citation_bots_recommended": [
+                        "OAI-SearchBot",
+                        "Claude-SearchBot",
+                        "Claude-User",
+                        "PerplexityBot",
+                        "Perplexity-User",
+                    ],
+                },
+                "findings_cn": seo_findings,
             },
             "aeo": {
                 "score_100": aeo_score,
@@ -1130,7 +1182,11 @@ def evaluate_all_eo_sandbox(payload: Dict[str, Any]) -> Dict[str, Any]:
             "geo": {
                 "score_100": geo_score,
                 "taxonomy": {"code": "GEO", "short_goal_cn": "AI高置信引用", "name_cn": "9策略内容密度与Bot可达性", "consensus_level": "HIGH_CONSENSUS", "consensus_badge_cn": "高共识"},
-                "findings_cn": [f"KDD GEO-bench 得分 {geo_raw}/100 · Citation Bots={'放行' if allow_bots else '受阻'}"],
+                "ghost_citation_guard": ghost_citation_guard,
+                "findings_cn": [
+                    f"KDD GEO-bench 得分 {geo_raw}/100 · Citation Bots={'放行' if allow_bots else '受阻'}",
+                    ghost_citation_guard["note_cn"],
+                ],
             },
             "gao": {
                 "score_100": gao_score,
@@ -1229,8 +1285,8 @@ def evaluate_all_eo_sandbox(payload: Dict[str, Any]) -> Dict[str, Any]:
         "layers_gmo": None,
         "priority_roadmap": {
             "priority_actions": [
-                {"priority": "P0", "layer": "SEO / GEO", "action_cn": "确保 SSR 渲染与 Citation Bot 放行，夯实上游自然检索排位", "action_en": "Ensure SSR rendering and citation crawler access"},
-                {"priority": "P1", "layer": "AEO / GAO", "action_cn": "首段 40–60 字结论前置，并关联知乎/行业媒体外部印证", "action_en": "Place 40-60 unit BLUF answer first and anchor third-party proof"},
+                {"priority": "P0", "layer": "SEO / GEO", "action_cn": "确保 SSR 非 JS 渲染、放行 OAI-SearchBot / Claude-SearchBot / PerplexityBot / Perplexity-User，并使用独立 /en/ 子目录与 PNG/WebP 社交卡片", "action_en": "Ensure SSR rendering, allow OAI-SearchBot/Claude-SearchBot/PerplexityBot/Perplexity-User, clean /en/ canonicals, and raster og:image"},
+                {"priority": "P1", "layer": "AEO / GAO / Indexing", "action_cn": "接入 IndexNow 秒级索引推送；首段 140 字内锚定品牌实体防范 Ghost Citation (62%)，并关联第三方外部印证", "action_en": "Enable IndexNow push; anchor brand entity in opening 140 chars to prevent Ghost Citations (62%) and attach third-party proof"},
                 {"priority": "P2", "layer": "GDO / GMO", "action_cn": "补全不适用边界说明、透明价格及 7 天售后 SLA", "action_en": "Document non-fit boundaries, pricing, and clear SLA terms"},
             ],
             "p3_non_kpi": ["llms.txt 为非核心 KPI（约 97% 站点零 AI 爬虫访问）"],

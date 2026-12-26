@@ -93,7 +93,10 @@ export function mountEoPanoramaView() {
           <label class="inline-check text-xs"><input type="checkbox" id="eoHasSitemap" checked /> sitemap.xml</label>
           <label class="inline-check text-xs"><input type="checkbox" id="eoHasCanonical" checked /> canonical</label>
           <label class="inline-check text-xs"><input type="checkbox" id="eoSsrRendered" checked /> SSR 服务端渲染</label>
-          <label class="inline-check text-xs"><input type="checkbox" id="eoAllowCitationBots" checked /> 允许引用Bot (OAI-SearchBot/Perplexity)</label>
+          <label class="inline-check text-xs"><input type="checkbox" id="eoAllowCitationBots" checked /> 允许引用Bot (OAI-SearchBot / Claude-SearchBot / PerplexityBot / Perplexity-User)</label>
+          <label class="inline-check text-xs"><input type="checkbox" id="eoHasIndexNow" checked /> IndexNow 秒级索引</label>
+          <label class="inline-check text-xs"><input type="checkbox" id="eoHasCleanI18n" checked /> 独立 /en/ 多语子目录</label>
+          <label class="inline-check text-xs"><input type="checkbox" id="eoOgImageRaster" checked /> PNG/WebP 社交卡片</label>
           <label class="inline-check text-xs"><input type="checkbox" id="eoContentSignals" checked /> Content Signals 声明</label>
           <label class="inline-check text-xs"><input type="checkbox" id="eoHasJsonLdGraph" checked /> JSON-LD @graph/@id/sameAs</label>
           <label class="inline-check text-xs"><input type="checkbox" id="eoHasLlmsTxt" /> llms.txt (P3非KPI)</label>
@@ -163,6 +166,9 @@ export async function runEoPanoramaEvaluation() {
     has_canonical: Boolean(el("eoHasCanonical")?.checked),
     ssr_rendered: Boolean(el("eoSsrRendered")?.checked),
     allow_citation_bots: Boolean(el("eoAllowCitationBots")?.checked),
+    has_indexnow: Boolean(el("eoHasIndexNow")?.checked),
+    has_clean_i18n_subdir: Boolean(el("eoHasCleanI18n")?.checked),
+    og_image_is_raster: Boolean(el("eoOgImageRaster")?.checked),
     content_signals_declared: Boolean(el("eoContentSignals")?.checked),
     has_json_ld_graph: Boolean(el("eoHasJsonLdGraph")?.checked),
     has_llms_txt: Boolean(el("eoHasLlmsTxt")?.checked),
@@ -198,6 +204,8 @@ function renderEoPanoramaResult(res) {
   const jld = res.json_ld_dual_evidence || {};
   const llms = res.llms_txt_honest_note || {};
   const cnComp = res.china_compliance_audit || {};
+  const seoChecks = (layers.seo || {}).checks || {};
+  const ghostGuard = (layers.geo || {}).ghost_citation_guard || {};
   const gmoC = (layers.gmo || {}).checks || {};
   const gdoQ = (layers.gdo || {}).three_questions || {};
   const gdoG2 = (layers.gdo || {}).g2_2026_buyer_benchmarks || {};
@@ -339,6 +347,12 @@ function renderEoPanoramaResult(res) {
         </div>
         <div class="surface-inset mb-8 text-xs">
           <strong>llms.txt 评级 [${escapeHtml(llms.priority_tier || "P3_NON_KPI")}]:</strong> ${escapeHtml(llms.verdict_cn || "")}
+        </div>
+        <div class="surface-inset mb-8 text-xs">
+          <strong>2026 技术就绪与 Ghost Citation 防护:</strong>
+          IndexNow:${seoChecks.has_indexnow === false ? "✗" : "✓"} · /en/子目录:${seoChecks.has_clean_i18n_subdir === false ? "✗" : "✓"} · PNG/WebP卡片:${seoChecks.og_image_is_raster === false ? "✗" : "✓"} ·
+          <span class="${ghostGuard.status === "ANCHORED" ? "text-emerald-soft" : "text-amber"}">${escapeHtml(ghostGuard.status || "ANCHORED")}</span>
+          <div class="text-muted mt-4">${escapeHtml(ghostGuard.note_cn || "")}</div>
         </div>
         <div class="surface-inset text-xs">
           <strong class="${cnComp.anti_poisoning_passed ? "text-emerald-soft" : "text-rose"}">国内 2026-11 标准与防投毒:</strong> ${escapeHtml(cnComp.status_cn || "")}

@@ -232,6 +232,9 @@ export async function runGeoSchemaLab() {
   const ahrefs = dual.ahrefs_did_study || {};
   const volpini = dual.volpini_rag_study || {};
   const llms = gg.llms_txt_status || {};
+  const crawlers = gg.ai_crawler_policy_2026 || {};
+  const ghost = gg.ghost_citation_guard || {};
+  const idxNow = gg.indexnow_readiness_note || {};
   const assets = data.agent_era_5_assets || {};
   const decay = data.citation_half_life_decay || {};
 
@@ -256,6 +259,11 @@ export async function runGeoSchemaLab() {
         ${escapeHtml(ahrefs.takeaway_cn || "Ahrefs 1,885页 DiD 显示端到端引用变化近零")}
         ｜ <strong class="text-emerald-soft">Volpini (arXiv 2026-03):</strong> <code>@graph/@id/sameAs</code> 助力内部 RAG 实体检索 <strong>+${volpini.rag_entity_retrieval_lift_pct ?? 29.6}%</strong>
         ｜ <strong class="text-amber">llms.txt [${escapeHtml(llms.priority || "P3_NON_KPI")}]:</strong> ${escapeHtml(llms.note_cn || "97% 站点零 AI 爬虫访问，Google 官方忽略，仅作 P3 零成本配置")}
+        <div class="mt-4">
+          <strong>2026 AI 爬虫策略:</strong> 检索 <code>${escapeHtml((crawlers.ai_search || []).join(", "))}</code> · 实时代理 <code>${escapeHtml((crawlers.ai_user_agent || []).join(", "))}</code>
+          ｜ <strong>Ghost Citation [${escapeHtml(ghost.status || "ANCHORED")}]:</strong> ${escapeHtml(ghost.note_cn || "")}
+          ｜ <strong>IndexNow [${escapeHtml(idxNow.priority || "P1_INDEXING")}]:</strong> ${escapeHtml(idxNow.note_cn || "")}
+        </div>
       </div>
       <div class="table-responsive">
         <table>
