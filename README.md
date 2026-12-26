@@ -124,6 +124,21 @@ cd D:\agent\ai\projects\via54SocialROI
 
 ---
 
+## 🧭 via54Lab 全域增长与 GEO 产品矩阵 / Growth & GEO Ecosystem
+
+`via54SocialROI` (Open-Core) 与 `via54SocialROIPro`（商业只读精算与审计旗舰）现已与 **via54Helm（纬舵）独立 5 仓产品线** 全面打通：
+
+| 产品仓库 | 定位 | 关系 |
+|---|---|---|
+| **`via54SocialROI`** / **`via54SocialROIPro`** | 投前只读 ROI 精算、跨境 DTC 瀑布、6 层 All-EO、Walk-Forward 回测与腾讯 Marvis 监测 | 恪守「三不做」只读红线，支持原生 `/manifest.json` 接入 `via54Helm` 与实盘回流校准 |
+| **`via54Helm`** | 纬舵 · 可拆解全域增长掌舵台（Go 微内核 / 多品牌 / RBAC / SSE 实时流 / BYOK 大模型 / MCP 聚合） | 统一总控底座与自由拼装驾驶舱 |
+| **`via54MCG`** | 传播心理学 6 维 × 14 平台 2026 一手算法 × 实证 GEO 核心引擎 | 跨产品独立算法核（REST / MCP / Python SDK） |
+| **`via54HelmGEO`** | 26 引擎实网并发探测 + 38-Bot 爬虫矩阵 + 17 平台商详 AI 购物雷达 + 竞品 SoM PK | 与 Pro 6 层 All-EO / Ghost Citation 口径统一 |
+| **`via54HelmStudio`** | 14 端像素预览创作 + 实拍素材库 + 合规审批 + 多端分发排期 + Chrome 零密码接力插件 | 内容生产与分发执行闭环 |
+| **`via54HelmPulse`** | 访客热力图/IP 质量 + 短链 + 4 路社媒采集（含 Marvis 桥）+ 19 平台电商 GMV + 5 阶段 CRM | 实盘流量、电商与成交归因闭环 |
+
+---
+
 ## 📄 开源许可证 / License
 
 MIT License. Copyright © 2026 veawho (Devin Wei).

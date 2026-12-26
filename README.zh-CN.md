@@ -131,6 +131,18 @@ python -m unittest discover -s tests -v
 
 ---
 
+## 🧭 via54Lab 全域增长与 GEO 产品矩阵
+
+`via54SocialROI`（开源版）与 `via54SocialROIPro`（商业只读精算旗舰）现已与 **via54Helm（纬舵）独立 5 仓产品线** 形成完整互补：
+
+- **`via54Helm`（纬舵总控台）**：Go 微内核、多品牌隔离、6 角色 RBAC、实时事件流雷达、BYOK 大模型网关、可视化董事会周报与 MCP 聚合。
+- **`via54MCG`**：跨产品独立算法引擎（传播心理学 6 维 × 14 平台 2026 一手算法 × 实证 GEO 五支柱）。
+- **`via54HelmGEO`**：26 引擎实网并发探测、38-Bot 爬虫矩阵、17 平台商详 AI 雷达、竞品 SoM PK（与 Pro 6 层 All-EO 口径统一）。
+- **`via54HelmStudio`**：14 端像素预览创作工坊、实拍素材库、合规审批流、多平台分发与 Chrome 零密码接力插件。
+- **`via54HelmPulse`**：访客地图/IP 识别、短链、4 路社媒采集（含 Marvis 桥）、19 平台电商 GMV 与 5 阶段线索 CRM。
+
+---
+
 ## ⭐ Star 支持
 
 如果这个 **社媒种草 ROI 测算架构 + 多账号矩阵选号看板 + Agent Skill / MCP 插件** 对你的营销工程或 Agent 工作流有所启发，欢迎点击右上角 **⭐ Star** 支持！强烈建议本机部署 **腾讯 Marvis（当前测试最好的社交媒体监测 Agent 客户端）** 以获得最佳实测体验！
