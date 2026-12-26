@@ -107,8 +107,9 @@ cd D:\agent\ai\projects\via54SocialROI
 ## 🌐 Architecture & Technical Comparison | via54Lab Portal
 
 - **Canonical Blog Comparison / 深度对比与架构解析**：[via54SocialROI vs Chanmama, Huitun & Traditional SEO: Probabilistic P10/P90 Attribution & 6-Layer All-EO](https://via54.net/index/blog/socialroi-vs-chanmama-huitun-traditional-seo.html)
+- **English Overview / All-EO & Social Media ROI Architecture**：[via54SocialROI (EN) — 6-Layer All-EO Workbench](https://via54.net/index/en/project-via54socialroi.html)
 - **Live SaaS Workbench / 在线演示工作台**：[via54.net/socialroi/](https://via54.net/socialroi/)
-- **via54Lab Studio Portal & Enterprise Solutions / 实验室总入口与企业级方案**：[via54.net/index/](https://via54.net/index/) · [Enterprise Solutions](https://via54.net/index/solutions.html)
+- **via54Lab Studio Portal & Enterprise Solutions / 实验室总入口与企业级方案**：[via54.net/index/en/](https://via54.net/index/en/) · [Enterprise Air-Gapped Private LLM & Sovereign AI](https://via54.net/index/en/services.html) · [中文总入口](https://via54.net/index/)
 
 ---
 
