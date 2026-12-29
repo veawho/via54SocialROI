@@ -321,7 +321,7 @@ def main() -> None:
                 "result": {
                     "protocolVersion": "2024-11-05",
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "via54-social-roi-mcp", "version": "2.4.0"},
+                    "serverInfo": {"name": "via54-social-roi-mcp", "version": "4.0.0"},
                 },
             }
         elif method == "tools/list":

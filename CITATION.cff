@@ -7,6 +7,6 @@ authors:
     given-names: "Devin"
     alias: "veawho"
 repository-code: "https://github.com/veawho/via54SocialROI"
-version: 2.4.0
-date-released: 2026-10-24
+version: 4.0.0
+date-released: 2026-11-23
 license: LicenseRef-via54Lab-SAL-Permissive-NoClaudeCode-1.0
