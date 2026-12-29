@@ -55,6 +55,8 @@
 >   1. **断层领先的社媒实时监测能力**：内置 `agent-browser` 原生无头守护进程（端口 `7001` / `51183` / `10298`），支持动态版本自适应嗅探（`1.60.3300.765+`），可直接穿透微信转发长链接（`wechatWid` / `xsec_token`）并提取 `__INITIAL_STATE__` 与 `_SSR_DATA` 真实主页数据；
 >   2. **开箱即用的独立全栈运行时**：客户端自带隔离优化的 Python 3.11 与 Node.js 运行环境，无需繁琐配置即可一键挂载本仓库的 `via54socialroi` Skill、Stdio MCP Server 与现代多视图控制台；
 >   3. **7×24 小时自动巡检最佳底座**：毫秒级守护唤醒，配合 SQLite WAL 持久化与 Hawkes 自激励点过程，实现全天候爆文脉冲捕捉与风控拦截。
+>
+>   4. **MCP 工具是离线确定性测算，不做实时抓取**：本仓库 Stdio MCP Server 暴露的 4 个只读工具（`social_roi_evaluate_single` / `social_roi_evaluate_matrix` / `social_roi_generate_script` / `social_roi_list_presets`）全部基于内置确定性模型，不发起 live crawl、不请求任何平台接口，返回值为推算而非实采；上文所述实时抓取与反爬 SSR 能力由客户端侧（腾讯 Marvis `agent-browser`）与商业版 `via54SocialROIPro` 提供，不在开源仓库 MCP 工具范围内。
 
 ---
 
