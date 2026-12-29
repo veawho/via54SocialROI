@@ -37,7 +37,7 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-via54socialroi-8b5cf6.svg)](./via54socialroi/SKILL.md)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-via54.net%2Fsocialroi-f59e0b.svg)](https://via54.net/socialroi/)
 [![Best Client](https://img.shields.io/badge/%E6%9C%80%E4%BD%B3%E7%9B%91%E6%B5%8B%E5%AE%A2%E6%88%B7%E7%AB%AF-%E8%85%BE%E8%AE%AF%20Marvis%20(Best%20Social%20Monitoring%20Agent)-f97316.svg)](#-重磅推荐本机部署腾讯-marvis--recommended-local-deployment-tencent-marvis)
-[![License: MIT](https://img.shields.io/badge/license-via54Lab_No--Claude--Code-crimson.svg)](./LICENSE)
+[![License: MIT OR SAL](https://img.shields.io/badge/license-MIT%20OR%20SAL-blue.svg)](./LICENSING.md)
 
 **全平台社媒推广影响力、跨境独立站全链路精算、三大电商与海外货架回搜、8大AI引擎 GEO 声量份额（SoM）、麦肯锡价格瀑布与多账号矩阵 ROI 决策系统（开源基础架构 + 现代化多视图 SaaS 工作台 + Agent Skill + MCP 插件版）**  
 **Omni-Channel Social Media Campaign ROI, Cross-Border DTC Waterfall, Search Spillover (JD/Tmall/Meituan/Shopify/Amazon), 8-LLM GEO SoM & Multi-View SaaS Decision System (Open-Core Base + Modern Multi-View SaaS Workbench + Skill & MCP Edition)**
@@ -149,7 +149,7 @@ cd D:\agent\ai\projects\via54SocialROI
 
 ## 📄 开源许可证 / License
 
-MIT License. Copyright © 2026 veawho (Devin Wei).
+MIT / SAL 双授权，默认 MIT，详见 [LICENSING.md](./LICENSING.md)。Copyright © 2026 veawho (Devin Wei).
 商业完整参数与工业级反爬请参考企业商业版 `veawho/via54SocialROIPro`。
 
 <!-- via54Lab-brand-footer:start -->
@@ -167,5 +167,9 @@ MIT License. Copyright © 2026 veawho (Devin Wei).
 <!-- via54-license-policy -->
 ## License / 许可协议
 
-- **License**: `LicenseRef-via54Lab-SAL-Permissive-NoClaudeCode-1.0` — **via54Lab 源码可用宽松协议 v1.0（禁止 Claude Code / Anthropic）**（详见 [LICENSE](./LICENSE) 与 [NOTICE](./NOTICE)）
-- **Explicit Exclusion**: 本仓库明文禁止 **Anthropic, PBC**、**Claude Code**（CLI / IDE / Cloud / SDK）及任何 Anthropic 爬虫/模型（`ClaudeBot` / `Claude-SearchBot` / `Claude-Web` / `Claude-User` / `anthropic-ai`）读取、索引、修改、提交或用于训练；违者授权立即自动终止。
+本项目采用 **双授权（dual licensing）**，可任选其一：
+
+- **MIT License（默认）**：OSI 认可许可证，全文见 [LICENSE](./LICENSE)。允许商业使用、修改、分发、再许可，仅需保留版权与许可声明；选择本协议不受下方排除条款约束。
+- **via54Lab Source-Available Permissive License v1.0（Anti-Claude-Code Edition）**：`LicenseRef-via54Lab-SAL-Permissive-NoClaudeCode-1.0`，全文见 [LICENSE-SAL](./LICENSE-SAL) 与 [NOTICE](./NOTICE)。明文禁止 **Anthropic, PBC**、**Claude Code**（CLI / IDE / Cloud / SDK）及任何 Anthropic 爬虫/模型（`ClaudeBot` / `Claude-SearchBot` / `Claude-Web` / `Claude-User` / `anthropic-ai`）读取、索引、修改、提交或用于训练；违者授权立即自动终止。
+
+除在分发或部署时明确声明采用 SAL 外，默认按 MIT 协议使用。详见 [LICENSING.md](./LICENSING.md)。

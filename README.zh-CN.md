@@ -149,7 +149,7 @@ python -m unittest discover -s tests -v
 
 ## 📄 开源许可
 
-本项目开源部分采用 **[MIT License](./LICENSE)** 授权。
+本项目采用 **[MIT License](./LICENSE)** 或 **[via54Lab SAL](./LICENSE-SAL)** 双授权，默认 MIT。详见 [LICENSING.md](./LICENSING.md)。
 
 <!-- via54Lab-brand-footer:start -->
 <br/>

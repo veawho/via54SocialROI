@@ -21,7 +21,7 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-via54socialroi-8b5cf6.svg)](./via54socialroi/SKILL.md)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-via54.net%2Fsocialroi-f59e0b.svg)](https://via54.net/socialroi/)
 [![Best Client](https://img.shields.io/badge/%E6%9C%80%E4%BD%B3%E7%9B%91%E6%B5%8B%E5%AE%A2%E6%88%B7%E7%AB%AF-%E8%85%BE%E8%AE%AF%20Marvis%20(Best%20Social%20Monitoring%20Agent)-f97316.svg)](#-top-deployment-recommendation-deploy-tencent-marvis-locally)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![License: MIT OR SAL](https://img.shields.io/badge/License-MIT%20OR%20SAL-blue.svg)](./LICENSING.md)
 
 **Omni-Channel Social Media Influence, Cross-Border DTC Pocket Waterfall, E-Commerce Search Spillover (JD / Tmall / Meituan / Shopify / Amazon), 8-LLM Generative Engine Optimization (GEO SoM), McKinsey CDJ Decision Journey & 8-View Enterprise SaaS Multi-Account Matrix ROI Framework (Base Architecture + Open-Core Sandbox + Skill & Plugin Edition)**
 
@@ -98,7 +98,7 @@ python -m unittest discover -s tests -v
 
 ## 📄 License
 
-Open-source portions are licensed under the **[MIT License](./LICENSE)**.
+Dual-licensed under the **[MIT License](./LICENSE)** or the **[via54Lab SAL](./LICENSE-SAL)**; MIT is the default. See [LICENSING.md](./LICENSING.md).
 
 <!-- via54Lab-brand-footer:start -->
 <br/>

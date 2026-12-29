@@ -25,7 +25,7 @@
     "cordis-plugin"
   ],
   "author": "Devin Wei <veawho@gmail.com>",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/veawho/via54SocialROI.git"
