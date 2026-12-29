@@ -27,65 +27,193 @@ ENGINE = OmniSocialPromotionEngine()
 MCP_TOOLS = [
     {
         "name": "social_roi_evaluate_single",
+        "title": "单账号投放 ROI 测算",
         "description": (
-            "Evaluate a social media account (Xiaohongshu/Douyin/Bilibili/WeChat Channels) promoting a product. "
-            "Computes Stage 1 baseline & Stage 2 enhanced influence, 30-day search index lift, "
-            "cross-platform e-commerce search spillover (JD/Tmall/Meituan), 8-LLM GEO Share of Model (SoM), and Omni-Channel ROI."
+            "Estimate the commercial return of ONE social account promoting ONE product, using a deterministic "
+            "offline model (no live crawl). Returns projected views, cross-platform e-commerce search UV, "
+            "average post-campaign GEO share of model, omni-channel GMV, omni-channel ROAS and net profit after ad spend. "
+            "Use when the account is already known and a go/no-go number is needed. "
+            "Use social_roi_evaluate_matrix for several accounts, social_roi_generate_script for the post copy. "
+            "Call social_roi_list_presets first when a valid key is unknown. "
+            "Every input is optional and falls back to a built-in demo scenario.\n"
+            "中文：测算单个社媒账号推广单个商品的商业回报，基于确定性离线模型（不联网抓取真实数据）。"
+            "返回预计曝光、跨平台电商搜索 UV、投放后 GEO 心智占比均值、全渠道 GMV、全渠道 ROAS 与扣广告费后净利润。"
+            "适用于已确定账号、需要给出投或不投结论的场景；多账号请用 social_roi_evaluate_matrix，"
+            "需要投放文案请用 social_roi_generate_script；不确定账号键时先用 social_roi_list_presets 查。"
+            "全部入参均可省略，缺省时回落到内置示范场景。"
         ),
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {
                 "account_url_or_key": {
                     "type": "string",
-                    "description": "Social media profile URL or preset key (e.g., xhs_medical_skincare_kol)",
+                    "description": (
+                        "Social profile URL, or a preset key returned by social_roi_list_presets. "
+                        "中文：社媒主页链接，或 social_roi_list_presets 返回的预设键。缺省 xhs_medical_skincare_kol。"
+                    ),
                 },
-                "product_name": {"type": "string", "description": "Product name to promote"},
-                "selling_price_rmb": {"type": "number", "description": "Product invoice selling price in RMB"},
-                "campaign_budget_rmb": {"type": "number", "description": "KOL campaign quote / ad spend in RMB"},
+                "product_name": {
+                    "type": "string",
+                    "description": "Product name to promote. 中文：推广的商品名，缺省为内置示范商品。",
+                },
+                "brand_name": {
+                    "type": "string",
+                    "description": "Brand name used for product facts and copy. 中文：品牌名，缺省「示范品牌」。",
+                },
+                "category": {
+                    "type": "string",
+                    "description": "Product category used for e-commerce shelf probing. 中文：商品品类，缺省「医疗健康/品质消费」。",
+                },
+                "selling_price_rmb": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": (
+                        "Unit selling price in RMB; MSRP is derived as price x 1.25. "
+                        "中文：成交单价（元），建议零售价按 1.25 倍推算。缺省 118。"
+                    ),
+                },
+                "campaign_budget_rmb": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": (
+                        "KOL quote or total ad spend in RMB. Falls back to the account quote, then 18500. "
+                        "中文：达人报价或投放总预算（元），缺省取账号报价，再缺省 18500。"
+                    ),
+                },
             },
-            "required": ["product_name", "selling_price_rmb"],
+            "required": [],
         },
     },
     {
         "name": "social_roi_evaluate_matrix",
+        "title": "多账号矩阵 ROI 测算",
         "description": (
-            "Run Multi-Account Detection & Matrix Portfolio Analysis across multiple KOL/KOC accounts. "
-            "Computes Modified Sainsbury deduplicated reach, cross-platform synergy multiplier, "
-            "side-by-side efficiency ranking, and Hill-saturation optimal budget allocation."
+            "Compare SEVERAL KOL/KOC accounts within one campaign, using a deterministic offline model (no live crawl). "
+            "Returns a portfolio summary (deduplicated reach and cross-platform synergy multiplier), "
+            "the single best-performing account, and an optimal budget split. "
+            "Only the top-ranked account is returned, never the full ranking: narrow account_keys and call again "
+            "when per-account detail is needed. "
+            "Use social_roi_evaluate_single for one account. "
+            "Product facts and copy are fixed to a built-in demo scenario; only product name and price can be overridden.\n"
+            "中文：在同一 campaign 内横向比较多个达人账号，基于确定性离线模型（不联网）。"
+            "返回组合汇总（去重触达、跨平台协同倍率）、排名第一的账号与最优预算分配。"
+            "注意只返回冠军账号，不返回全量排名；需要逐账号明细时请缩小 account_keys 再调用。"
+            "单账号请用 social_roi_evaluate_single。商品信息与文案固定沿用内置示范场景，仅商品名与价格可覆盖。"
         ),
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {
                 "account_keys": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "List of account URLs or preset keys",
+                    "description": (
+                        "Account URLs or preset keys. Falls back to four built-in demo accounts. "
+                        "中文：账号链接或预设键列表，缺省为 4 个内置演示账号。"
+                    ),
                 },
-                "product_name": {"type": "string", "description": "Product name"},
-                "selling_price_rmb": {"type": "number", "description": "Selling price in RMB"},
-                "matrix_total_budget_rmb": {"type": "number", "description": "Total campaign budget in RMB"},
+                "product_name": {
+                    "type": "string",
+                    "description": "Override the demo product name. 中文：覆盖示范商品名。",
+                },
+                "selling_price_rmb": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Override the demo unit price in RMB. 中文：覆盖示范单价（元）。",
+                },
+                "matrix_total_budget_rmb": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Total campaign budget in RMB. 中文：矩阵投放总预算（元），缺省 95000。",
+                },
             },
-            "required": ["product_name"],
+            "required": [],
         },
     },
     {
         "name": "social_roi_generate_script",
-        "description": "Generate 5 vertical hashtags, campaign theme, and a 4-section high-GEO promotion script for a KOL + Product pair.",
+        "title": "生成投放文案与话题",
+        "description": (
+            "Produce a promotion kit for one KOL plus one product: five vertical hashtags, a campaign theme, "
+            "and a four-section GEO-oriented script. "
+            "The text is rendered from a deterministic Chinese template, not generated by a language model, "
+            "and it is always written for Xiaohongshu. Only the first three selling points are used. "
+            "Use this to draft copy; when the goal is a decision, call social_roi_evaluate_single for the numbers first. "
+            "Every input is optional and falls back to a built-in demo.\n"
+            "中文：生成达人＋商品的投放素材包：5 个垂直话题标签、campaign 主题、4 段式面向 GEO 的投放脚本。"
+            "文案由固定中文模板渲染，不是大模型即时生成，且固定按小红书平台撰写；核心卖点仅取前 3 条。"
+            "用于起草文案；若目的是做投放决策，请先调用 social_roi_evaluate_single 拿数据。"
+            "全部入参均可省略，缺省回落内置示范。"
+        ),
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
         "inputSchema": {
             "type": "object",
+            "additionalProperties": False,
             "properties": {
-                "account_name": {"type": "string"},
-                "product_name": {"type": "string"},
-                "brand_name": {"type": "string"},
-                "core_selling_points": {"type": "array", "items": {"type": "string"}},
+                "account_name": {
+                    "type": "string",
+                    "description": "KOL display name written into the copy. 中文：写入文案的达人名，缺省「示范达人」。",
+                },
+                "product_name": {
+                    "type": "string",
+                    "description": "Product name to write about. 中文：要写的商品名，缺省内置示范商品。",
+                },
+                "brand_name": {
+                    "type": "string",
+                    "description": "Brand name written into the copy. 中文：文案中的品牌名，缺省「示范品牌」。",
+                },
+                "core_selling_points": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": (
+                        "Selling points; extra items beyond the first three are ignored. "
+                        "中文：核心卖点列表，仅取前 3 条，缺省为内置三条。"
+                    ),
+                },
             },
-            "required": ["product_name"],
+            "required": [],
         },
     },
     {
         "name": "social_roi_list_presets",
-        "description": "List built-in cross-platform benchmark scenarios and active engine edition (PRO_PRIVATE_CORE vs OPEN_CORE_DEMO).",
-        "inputSchema": {"type": "object", "properties": {}},
+        "title": "列出内置基准场景",
+        "description": (
+            "List the built-in benchmark scenario keys together with the active engine edition "
+            "(PRO_PRIVATE_CORE or OPEN_CORE_DEMO). "
+            "Call this first when a valid key is unknown. "
+            "These keys are scenario ids for the demo engine, not account keys: they cannot be passed to "
+            "account_url_or_key of social_roi_evaluate_single without being resolved to an account first. "
+            "Read-only, no side effects, no arguments.\n"
+            "中文：列出内置基准场景键与当前引擎版本（PRO_PRIVATE_CORE 或 OPEN_CORE_DEMO）。"
+            "不确定可用键时先调用本工具。"
+            "注意这些是示范引擎的场景 id，不是账号键，不能直接传给 social_roi_evaluate_single 的 account_url_or_key。"
+            "只读、无副作用、无参数。"
+        ),
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
+        "inputSchema": {"type": "object", "additionalProperties": False, "properties": {}},
     },
 ]
 
