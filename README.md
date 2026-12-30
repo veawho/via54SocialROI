@@ -34,7 +34,7 @@
 
 [![Release](https://img.shields.io/badge/version-v4.0.0-blue.svg)](https://github.com/veawho/via54SocialROI)
 [![Edition](https://img.shields.io/badge/Edition-Open--Core%203--Module%2013--View%20UI%20%2B%20Skill-10b981.svg)](#双仓库形态对照--dual-repository-comparison)
-[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-via54socialroi-8b5cf6.svg)](./via54socialroi/SKILL.md)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-via54socialroi-8b5cf6.svg)](./skills/via54socialroi/SKILL.md)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-via54.net%2Fsocialroi-f59e0b.svg)](https://via54.net/socialroi/)
 [![Best Client](https://img.shields.io/badge/%E6%9C%80%E4%BD%B3%E7%9B%91%E6%B5%8B%E5%AE%A2%E6%88%B7%E7%AB%AF-%E8%85%BE%E8%AE%AF%20Marvis%20(Best%20Social%20Monitoring%20Agent)-f97316.svg)](#-重磅推荐本机部署腾讯-marvis--recommended-local-deployment-tencent-marvis)
 [![License: MIT OR SAL](https://img.shields.io/badge/license-MIT%20OR%20SAL-blue.svg)](./LICENSING.md)
@@ -59,6 +59,64 @@
 >   4. **MCP 工具是离线确定性测算，不做实时抓取**：本仓库 Stdio MCP Server 暴露的 4 个只读工具（`social_roi_evaluate_single` / `social_roi_evaluate_matrix` / `social_roi_generate_script` / `social_roi_list_presets`）全部基于内置确定性模型，不发起 live crawl、不请求任何平台接口，返回值为推算而非实采；上文所述实时抓取与反爬 SSR 能力由客户端侧（腾讯 Marvis `agent-browser`）与商业版 `via54SocialROIPro` 提供，不在开源仓库 MCP 工具范围内。
 
 ---
+
+## 📦 安装与 MCP 客户端配置 / Install & MCP Client Setup
+
+### 1. 安装（当前为源码运行）
+
+本仓库没有 `pyproject.toml` / `setup.py`，也不发布到 PyPI 或 npm（`package.json` 里的 `@via54/plugin-social-roi` 只是插件清单，`main` 指向 `plugin/index.js`，npm 上查无此包）。MCP 服务端 `mcp_server.py` **只依赖 Python 标准库**：
+
+```bash
+git clone https://github.com/veawho/via54SocialROI.git
+cd via54SocialROI
+
+# 可选：仅在需要本地 Pro 扩展（图片 / PDF）时安装
+pip install -r requirements.txt      # Pillow>=10 / PyMuPDF>=1.23
+```
+
+### 2. Claude Code
+
+```bash
+claude mcp add via54socialroi -- python /absolute/path/via54SocialROI/mcp_server.py
+```
+
+### 3. Cursor / 通用客户端（`mcpServers`）
+
+```json
+{
+  "mcpServers": {
+    "via54socialroi": {
+      "command": "python",
+      "args": ["/absolute/path/via54SocialROI/mcp_server.py"],
+      "env": { "PYTHONIOENCODING": "utf-8" }
+    }
+  }
+}
+```
+
+`env` 可整段省略；只有 Windows 控制台出现中文乱码时才需要 `PYTHONIOENCODING`。
+
+### 4. VS Code（GitHub Copilot）
+
+写进 `~/.copilot/mcp-config.json` 或工作区根目录的 `.mcp.json`（用 `mcpServers`）：
+
+```json
+{
+  "mcpServers": {
+    "via54socialroi": {
+      "command": "python",
+      "args": ["D:/work/via54SocialROI/mcp_server.py"]
+    }
+  }
+}
+```
+
+### 5. 能力与权限
+
+- **网络**：不联网。4 个工具全是确定性离线测算模型，不抓取平台数据、不请求任何平台接口。
+- **文件系统**：不读用户目录、不写盘；结果以 JSON 文本返回给客户端。
+- **凭据**：不需要任何 token / Cookie / API Key。
+- **默认写入位置**：无。需要 Web 工作台时另行 `python server.py 8765` 启动，那是 HTTP 服务，不是 MCP。
 
 ## 📊 Comparison: `via54SocialROI` vs Traditional SEO & Social Analytics
 
@@ -111,14 +169,14 @@ v4.0 开源版全面同步 **三大独立业务模块、13 大独立 SaaS 视图
 
 ```powershell
 # 1. 启动开源演示版 13 视图模块化控制台 (默认端口 8765)
-cd D:\agent\ai\projects\via54SocialROI
-& "D:\agent\ai\projects\.venv\Scripts\python.exe" server.py 8765
+cd <clone-dir>/via54SocialROI
+python server.py 8765
 
 # 2. 浏览器访问现代 3 模块 13 视图控制台（或在线演示: https://via54.net/socialroi/）
 # URL: http://127.0.0.1:8765
 
 # 3. 运行开源版 17 项自动化、v4 沙盒接口与防泄漏测试套件
-& "D:\agent\ai\projects\.venv\Scripts\python.exe" -m unittest discover -s tests -v
+python -m unittest discover -s tests -v
 ```
 
 ---
