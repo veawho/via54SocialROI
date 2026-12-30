@@ -71,7 +71,7 @@ git clone https://github.com/veawho/via54SocialROI.git
 cd via54SocialROI
 
 # 可选：仅在需要本地 Pro 扩展（图片 / PDF）时安装
-pip install -r requirements.txt      # Pillow>=10 / PyMuPDF>=1.23
+pip install -r requirements.txt      # Pillow>=10 (optional image extension; zero AGPL deps)
 ```
 
 ### 2. Claude Code
